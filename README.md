@@ -1,8 +1,12 @@
 # My Quran Journey — Kuran Yolculuğum
 
-A parent-controlled Quran listening and memorization app. Page-by-page Madinah mushaf
-reader (603 display pages), verse-by-verse recitation, "memorized" confirmation per verse,
-one star per fully memorized page, offline-capable PWA.
+A parent-controlled Quran listening and memorization app, written for my daughter's
+hifz (memorization) and shared free of charge so that anyone can benefit. No ads,
+no accounts, no tracking, no server — the whole progress record stays in the browser
+on the reader's own device.
+
+Page-by-page Madinah mushaf reader (603 display pages), verse-by-verse recitation,
+"memorized" confirmation per verse, one star per fully memorized page, offline-capable PWA.
 
 **Live:** https://atkaratas.github.io/quran-journey/
 
