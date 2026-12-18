@@ -1,0 +1,603 @@
+/* ============================================================
+   My Quran Journey v2 — spec 1.0.0
+   Light theme, one-tap memorization, mascot: cat stickers
+   ============================================================ */
+@font-face{font-family:'AmiriQuran';src:url('fonts/amiri-quran-ar.woff2') format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+08E3-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;
+  font-display:swap}
+@font-face{font-family:'AmiriQuran';src:url('fonts/amiri-quran-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+
+:root{
+  /* spec designSystem.colors */
+  --background:#FBF7EF;
+  --surface:#FFFCF6;
+  --primary:#155747;
+  --on-primary:#FFFFFF;
+  --text:#1D2B26;
+  --muted:#53635B;
+  --border:#E2D9CA;
+  --accent:#A97C36;
+  --active-bg:#E5F0E9;
+  --active-border:#155747;
+  --memorized:#216443;
+  --error:#A32D32;
+
+  --radius-card:20px;
+  --radius-btn:16px;
+  --pad-x:20px;
+  --touch:48px;
+  --safet:env(safe-area-inset-top,0px);
+  --safeb:env(safe-area-inset-bottom,0px);
+  --ar-size:clamp(22px,6.6vw,36px);
+  --ar-lh:1.95;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--background);color:var(--text);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:16px;line-height:1.45;
+  -webkit-user-select:none;user-select:none;
+  overscroll-behavior:none;
+}
+
+/* ---------- screens ---------- */
+.screen{
+  position:fixed;inset:0;z-index:1;display:none;flex-direction:column;
+  padding:calc(10px + var(--safet)) var(--pad-x) calc(14px + var(--safeb));
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:var(--background);
+}
+.screen.active{display:flex}
+
+/* ---------- topbar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:10px;flex:0 0 auto;
+  min-height:52px;margin-bottom:8px;
+}
+.topbar-title{
+  flex:1;margin:0;font-size:22px;font-weight:700;letter-spacing:-.2px;
+  color:var(--text);text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#screen-progress .topbar-title{font-size:19px;letter-spacing:0}
+.topbar-spacer{width:var(--touch);flex:0 0 var(--touch)}
+.icon-btn{
+  width:var(--touch);height:var(--touch);flex:0 0 var(--touch);
+  border:1px solid var(--border);border-radius:14px;background:var(--surface);
+  color:var(--text);font-size:19px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,transform .1s;
+}
+.icon-btn:active{background:#F2EAE0;transform:scale(.95)}
+
+.page-pill{
+  flex:1;min-width:0;height:var(--touch);border:1px solid var(--border);
+  border-radius:14px;background:var(--surface);color:var(--text);
+  font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;
+}
+.page-pill:active{background:#F2EAE0}
+
+/* ---------- home ---------- */
+.hero{text-align:center;flex:0 0 auto;padding:10px 0 4px}
+.hero-title{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+
+.mascot{width:150px;height:150px;margin:12px auto 6px;flex:0 0 auto}
+.mascot svg{width:100%;height:100%;display:block}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);
+  padding:18px;margin-top:14px;flex:0 0 auto;
+}
+.card-kicker{
+  font-size:13px;letter-spacing:1.3px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;
+}
+.resume-fields{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.resume-field{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.resume-field .rfl{font-size:14px;color:var(--muted)}
+.resume-field .rfv{font-size:17px;font-weight:600;color:var(--text);text-align:right}
+
+.btn{
+  font-family:inherit;cursor:pointer;border:none;border-radius:var(--radius-btn);
+  min-height:var(--touch);padding:14px 18px;font-size:16px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .1s,filter .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--primary);color:var(--on-primary);width:100%}
+.btn-primary:disabled{opacity:.45;cursor:default}
+.btn-secondary{background:var(--surface);color:var(--primary);
+  border:1px solid var(--border);flex:1}
+.btn-danger{background:var(--error);color:#fff;flex:1}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+
+.jump-row{display:flex;gap:10px}
+.input{
+  flex:1;min-width:0;height:var(--touch);padding:0 14px;
+  border:1px solid var(--border);border-radius:13px;background:var(--background);
+  color:var(--text);font-family:inherit;font-size:16px;outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+.input:focus{border-color:var(--primary);background:var(--surface)}
+.input::placeholder{color:#9AA79F}
+select.input{padding-right:34px}
+
+.inline-error{color:var(--error);font-size:14px;margin-top:8px}
+.caption{font-size:14px;color:var(--muted);text-align:center;margin-top:16px;flex:0 0 auto}
+
+/* ---------- reader ---------- */
+.reader-bar{margin-bottom:2px}
+.page-heading{
+  flex:0 0 auto;text-align:center;font-size:14px;color:var(--muted);
+  margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.mushaf-wrap{
+  flex:1 1 0;min-height:130px;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;padding:2px 0 6px;
+  scroll-behavior:smooth;
+}
+.mushaf{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:12px 12px 14px;
+  display:flex;flex-direction:column;gap:2px;direction:rtl;
+}
+.mline{
+  /* Mushaf line: block + justified (full width like the mushaf) */
+  display:block;white-space:nowrap;overflow:hidden;
+  font-family:'AmiriQuran',serif;
+  font-size:var(--ar-size);line-height:var(--ar-lh);
+  color:var(--text);
+  text-align:right;
+  border-radius:8px;padding:1px 3px;
+  transition:background .18s,border-color .18s;
+}
+.mline span{white-space:nowrap}
+.mline .ayah{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:1.4em;height:1.4em;margin:0 .14em;border-radius:50%;
+  border:1.2px solid var(--accent);color:var(--accent);
+  font-size:.5em;vertical-align:middle;flex:0 0 auto;
+  background:rgba(169,124,54,.07);
+}
+.mline.hdr-line{text-align:center;text-align-last:center}
+.sura-head{
+  width:100%;text-align:center;border:1px solid var(--accent);border-radius:10px;
+  padding:.3em 0;margin:.12em 0;background:rgba(169,124,54,.08);
+  font-size:calc(var(--ar-size)*.74);color:var(--accent);
+}
+.bismillah{text-align:center;color:var(--text);font-size:var(--ar-size);width:100%;margin:.06em 0}
+
+/* verse states — spec: default / selected / playing / recallPause / memorized */
+/* highlight on verse segments (.vseg) — a verse may span multiple lines */
+.mline .vseg.v-selected{
+  background:rgba(229,240,233,.55);
+  border-bottom:2px solid rgba(21,87,71,.55);
+  border-radius:4px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.mline .vseg.v-playing{
+  background:rgba(229,240,233,.85);
+  border-bottom:3px solid var(--active-border);
+  border-radius:4px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+
+.mline .ayah{position:relative}
+.mline .ayah.is-checked{background:var(--memorized);border-color:var(--memorized);color:transparent}
+.mline .ayah.is-checked .vcheck{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:.95em;font-weight:700;line-height:1;
+  font-family:system-ui,sans-serif;margin:0;background:none;border-radius:0;
+  width:auto;height:auto;
+}
+
+/* translation card */
+/* player */
+.player{
+  flex:0 0 auto;margin-top:6px;background:var(--surface);
+  border:1px solid var(--border);border-radius:20px;padding:9px 12px 10px;
+}
+.player-status{font-size:14px;color:var(--muted);text-align:center;min-height:18px}
+.player-status.is-pause{color:var(--primary);font-weight:700;font-size:16px}
+.player-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:5px}
+.pbtn{
+  border:1px solid var(--border);border-radius:50%;background:var(--background);
+  color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  width:48px;height:48px;font-size:18px;transition:transform .1s,background .15s,opacity .15s;
+}
+.pbtn:active{transform:scale(.93)}
+.pbtn-play{width:56px;height:56px;font-size:22px;background:var(--primary);
+  color:var(--on-primary);border-color:transparent}
+.pbtn-stop{color:var(--error);border-color:rgba(163,45,50,.35)}
+.pbtn-loop{font-size:21px;color:var(--muted)}
+.pbtn-loop[aria-pressed="true"]{
+  color:var(--on-primary);background:var(--accent);border-color:transparent;
+}
+.pbtn-confirm{background:var(--memorized);color:var(--on-primary);border-color:transparent}
+.pbtn:disabled{opacity:.35;cursor:default;transform:none}
+.pbtn-confirm[aria-pressed="true"]{opacity:.55}
+.player-hint{font-size:12.5px;color:var(--muted);text-align:center;margin-top:4px;min-height:16px}
+
+/* ---------- summary ---------- */
+.summary-wrap{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px 6px;gap:4px;
+}
+.summary-title{font-size:24px;margin:12px 0 6px;font-weight:700}
+.summary-body{font-size:16px;color:var(--muted);margin:0 0 26px;max-width:30ch}
+.summary-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
+.summary-actions .btn{width:100%;flex:none}
+
+/* ---------- parent panel ---------- */
+.panel-list{display:flex;flex-direction:column;gap:12px;flex:0 0 auto}
+.panel-item{
+  text-align:left;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-card);padding:17px 18px;cursor:pointer;
+  font-family:inherit;display:flex;flex-direction:column;gap:5px;
+}
+.panel-item:active{background:#F7F1E6}
+.panel-item-title{font-size:17px;font-weight:700;color:var(--text)}
+.panel-item-desc{font-size:14px;color:var(--muted);line-height:1.4}
+
+/* ---------- forms ---------- */
+.form{display:flex;flex-direction:column;gap:16px;flex:0 0 auto;padding-bottom:16px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field-label{font-size:14px;color:var(--muted)}
+.picker-row{display:flex;gap:10px}
+.picker-row .input{flex:1}
+.picker-row select.input{flex:1.2}
+
+.stepper-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:12px 14px;min-height:var(--touch);
+}
+.stepper-label{font-size:15.5px;flex:1}
+.stepper-label .unit{font-size:13px;color:var(--muted);display:block;margin-top:1px}
+.stepper{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.step-btn{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+  background:var(--background);color:var(--text);font-size:18px;cursor:pointer;
+  font-family:inherit;
+}
+.step-btn:active{background:#EFE6D8}
+.step-val{min-width:28px;text-align:center;font-size:17px;font-weight:700}
+
+.helper{font-size:13.5px;color:var(--muted);margin:0;line-height:1.45}
+
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:14px 16px;min-height:56px;font-size:15.5px;cursor:pointer;
+}
+.switch-row input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;flex:0 0 auto;
+  width:50px;height:30px;border-radius:15px;background:#DCD3C4;
+  position:relative;cursor:pointer;transition:background .18s;
+}
+.switch-row input[type=checkbox]::after{
+  content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;
+  border-radius:50%;background:#fff;transition:transform .18s;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.switch-row input[type=checkbox]:checked{background:var(--primary)}
+.switch-row input[type=checkbox]:checked::after{transform:translateX(20px)}
+
+.info-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;
+}
+.info-list{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.7}
+
+/* ---------- progress ---------- */
+.progress-summary{display:flex;gap:12px;flex:0 0 auto;margin-bottom:14px}
+.pstat{
+  flex:1;background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:16px;text-align:center;
+}
+.pstat-n{font-size:30px;font-weight:800;color:var(--primary);line-height:1}
+.pstat-l{font-size:13px;color:var(--muted);margin-top:5px}
+.progress-list{display:flex;flex-direction:column;gap:8px;flex:0 0 auto;padding-bottom:20px}
+/* ---------- red thread card (where you left off) ---------- */
+.bm-card{flex:0 0 auto;margin-bottom:14px}
+.bm-btn{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;
+  font-family:inherit;color:var(--text);
+  background:var(--surface);border:1px solid var(--border);border-left:4px solid #C0392B;
+  border-radius:16px;padding:12px 14px;min-height:var(--touch);
+}
+.bm-btn:active{background:#F7F1E6}
+.bm-mark{
+  flex:0 0 auto;width:10px;height:26px;border-radius:0 0 2px 2px;
+  background:linear-gradient(180deg,#C0392B,#A32D32);
+  clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);
+}
+.bm-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bm-kicker{font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:#A32D32;font-weight:700}
+.bm-title{font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-sub{font-size:13px;color:var(--muted)}
+.bm-go{flex:0 0 auto;font-size:18px;color:var(--muted)}
+.prow{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:13px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;
+}
+.prow:active{background:#F7F1E6}
+.prow .prn{font-size:15px;font-weight:700;flex:1}
+.prow .prc{font-size:13.5px;color:var(--muted);flex:0 0 auto}
+.prow .prbadge{
+  font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;
+  background:rgba(33,100,67,.12);color:var(--memorized);flex:0 0 auto;
+}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-state-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px}
+.empty-state-body{font-size:14.5px;line-height:1.5}
+
+/* ---------- sheets ---------- */
+.sheet-backdrop{
+  position:fixed;inset:0;background:rgba(29,43,38,.42);z-index:40;
+  backdrop-filter:blur(2px);
+}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:41;
+  background:var(--surface);border-radius:24px 24px 0 0;
+  padding:10px var(--pad-x) calc(20px + var(--safeb));
+  box-shadow:0 -8px 34px rgba(0,0,0,.18);
+  display:flex;flex-direction:column;gap:10px;
+  max-height:88vh;overflow-y:auto;
+}
+.sheet-grab{width:42px;height:4px;border-radius:2px;background:#DDD3C3;margin:2px auto 8px}
+.sheet-title{margin:0 0 4px;font-size:19px;font-weight:700}
+.sheet-actions{display:flex;gap:10px;margin-top:6px}
+.sheet-actions .btn{flex:1;width:auto}
+
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(84px + var(--safeb));transform:translateX(-50%);
+  z-index:60;background:#1D2B26;color:#fff;border-radius:14px;
+  padding:12px 16px;display:flex;align-items:center;gap:14px;
+  font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  max-width:calc(100vw - 40px);
+}
+.toast-action{
+  background:none;border:none;color:#8FE3C0;font-family:inherit;
+  font-size:14.5px;font-weight:700;cursor:pointer;padding:0;white-space:nowrap;
+}
+
+/* ---------- dialog ---------- */
+.dialog-backdrop{
+  position:fixed;inset:0;z-index:70;background:rgba(29,43,38,.45);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.dialog{
+  background:var(--surface);border-radius:20px;padding:22px;width:100%;max-width:360px;
+  box-shadow:0 20px 60px rgba(0,0,0,.28);
+}
+.dialog-title{margin:0 0 8px;font-size:18px;font-weight:700}
+.dialog-body{margin:0 0 20px;font-size:15px;color:var(--muted);line-height:1.5}
+.dialog-actions{display:flex;gap:10px}
+
+/* ---------- a11y / motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+[hidden]{display:none !important}
+
+/* verse segment (inside mushaf) — avoid clashing with .seg CSS */
+.mline .vseg{display:inline;white-space:nowrap}
+
+/* ---------- SAYFA GEZINME ---------- */
+.pagenav{
+  display:flex;align-items:center;gap:10px;flex:0 0 auto;
+  margin-top:6px;
+}
+.pnav-btn{
+  width:48px;height:46px;flex:0 0 48px;border-radius:14px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  font-size:24px;line-height:1;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,transform .1s;
+}
+.pnav-btn:active{background:#F2EAE0;transform:scale(.95)}
+.pnav-btn:disabled{opacity:.28;cursor:default;transform:none}
+.pnav-mid{
+  flex:1;text-align:center;font-size:14px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ---------- PARENT PANEL SUMMARY ---------- */
+.panel-summary{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-card);padding:16px 18px;margin-bottom:14px;flex:0 0 auto;
+}
+.panel-summary:empty{display:none}
+.psum-row{display:flex;flex-direction:column;gap:3px}
+.psum-k{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.psum-v{font-size:16px;font-weight:600;color:var(--text)}
+.psum-stats{display:flex;gap:8px;margin-top:14px}
+.psum-stat{
+  flex:1;min-width:0;text-align:center;background:var(--background);
+  border-radius:12px;padding:9px 4px;
+}
+.psum-stat b{display:block;font-size:18px;color:var(--primary);line-height:1.2}
+.psum-stat span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ---------- red thread: marks the page where listening stopped ---------- */
+.page-ribbon{
+  position:absolute;right:20px;top:0;z-index:4;pointer-events:none;
+  width:4px;height:30px;border-radius:0 0 2px 2px;
+  background:linear-gradient(180deg,#C0392B,#A32D32);
+  box-shadow:0 2px 4px rgba(163,45,50,.35);
+}
+.page-ribbon::after{
+  content:'';position:absolute;left:0;right:0;top:100%;margin:0 auto;
+  width:0;height:0;border-left:2px solid transparent;border-right:2px solid transparent;
+  border-top:5px solid #A32D32;
+}
+
+/* ---------- PAGE MEMORIZED STAR (bottom-right sticker) ---------- */
+.page-stage{position:relative;flex:1 1 0;min-height:130px;display:flex}
+.page-star{
+  position:absolute;right:2px;bottom:0;z-index:5;
+  width:56px;height:56px;pointer-events:none;
+  filter:drop-shadow(0 3px 6px rgba(21,87,71,.28));
+  animation:starPop .34s cubic-bezier(.2,1.5,.4,1) both;
+}
+.page-star svg{width:100%;height:100%;display:block;transform:rotate(-10deg)}
+.page-stage.has-star .mushaf-wrap{margin-bottom:60px}
+.page-star::after{
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  box-shadow:0 0 0 3px var(--background);
+}
+@keyframes starPop{
+  0%{opacity:0;transform:scale(.4) rotate(-30deg)}
+  70%{opacity:1;transform:scale(1.12) rotate(-4deg)}
+  100%{opacity:1;transform:scale(1) rotate(0)}
+}
+@media (prefers-reduced-motion:reduce){.page-star{animation:none}}
+
+/* ---------- FOCUS CARD (recitation) ----------
+   Shown only while a verse is being recited: the active verse takes over the
+   stage in large type, the mushaf behind it dims. Presentation only — reads
+   the same verse text, never stores or rewrites it (RULES R1/R5). */
+.focus-card{
+  position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;
+  background:rgba(251,247,239,.965);
+  border:1px solid var(--border);border-radius:18px;
+  padding:8px 8px 10px;
+  animation:focusIn .2s ease-out both;
+}
+.page-stage.focus-on .mushaf-wrap{opacity:.13;filter:saturate(.55);transition:opacity .22s}
+.page-stage.focus-on .page-star,.page-stage.focus-on .page-ribbon{opacity:.25}
+.focus-label{
+  flex:0 0 auto;text-align:center;font-size:12px;letter-spacing:.04em;
+  text-transform:uppercase;font-weight:700;color:var(--accent);
+  min-height:16px;margin-bottom:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.focus-text{
+  flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-overflow-scrolling:touch;
+}
+.focus-text.focus-scroll{display:block}
+.focus-ar{
+  display:block;width:100%;text-align:center;
+  font-family:'AmiriQuran',serif;
+  font-size:var(--focus-size,32px);line-height:var(--focus-lh,2.2);
+  color:var(--text);
+  transition:opacity .16s ease;
+}
+.focus-ar.swap{opacity:0}
+@keyframes focusIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.focus-card,.focus-ar{animation:none;transition:none}}
+
+/* ---------- PAGE WHEEL (iOS-style number picker) ---------- */
+.picker-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-height:var(--touch);padding:10px 16px;cursor:pointer;
+  border:1px solid var(--border);border-radius:14px;background:var(--background);
+  color:var(--text);font-family:inherit;font-size:17px;font-weight:600;
+  transition:background .15s;
+}
+.picker-btn:active{background:#F2EAE0}
+.picker-caret{color:var(--muted);font-size:13px}
+
+.wheel-wrap{position:relative;height:220px;margin:2px 0 6px}
+.wheel-band{
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  height:44px;border-radius:12px;background:var(--active-bg);
+  border:1px solid var(--border);pointer-events:none;z-index:1;
+}
+.wheel{
+  position:relative;z-index:2;height:100%;overflow-y:scroll;
+  scroll-snap-type:y mandatory;scrollbar-width:none;-ms-overflow-style:none;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:88px 0;                         /* (220-44)/2 each side */
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 22%,#000 78%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 22%,#000 78%,transparent 100%);
+  outline:none;
+}
+.wheel::-webkit-scrollbar{display:none}
+.wheel-item{
+  height:44px;display:flex;align-items:center;justify-content:center;
+  scroll-snap-align:center;font-size:18px;color:var(--muted);
+  font-family:inherit;font-variant-numeric:tabular-nums;cursor:pointer;
+  transition:color .12s,transform .12s;
+}
+.wheel-item.is-active{
+  color:var(--primary);font-size:26px;font-weight:700;
+}
+.wheel-steps{display:flex;gap:8px;margin-top:2px}
+.wheel-step{
+  flex:1;min-height:40px;border:1px solid var(--border);border-radius:11px;
+  background:var(--background);color:var(--text);font-family:inherit;
+  font-size:14px;font-weight:600;cursor:pointer;
+}
+.wheel-step:active{background:#F2EAE0}
+.wheel-hint{text-align:center;font-size:13px;color:var(--muted);margin-top:4px}
+
+.page-star-num{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:22px;font-weight:800;line-height:1;color:#FFFFFF;
+  text-shadow:0 1px 2px rgba(0,60,30,.45);
+  padding-top:2px;pointer-events:none;
+  transform:rotate(-10deg);
+}
+
+/* ---------- HEALTH BAR (progress) ---------- */
+.hp-card{
+  flex:0 0 auto;background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:14px 16px 12px;margin-bottom:12px;
+}
+.hp-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hp-label{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.hp-pct{font-size:22px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+.hp-bar{
+  height:14px;border-radius:999px;background:#EAE2D4;overflow:hidden;margin-top:8px;
+  border:1px solid var(--border);
+}
+.hp-fill{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#1E8E5A,#155747);
+  transition:width .45s ease-out;
+}
+.hp-sub{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+
+/* ---------- SURAH LIST (memorized / in progress / not started) ---------- */
+.surah-legend{display:flex;gap:14px;flex-wrap:wrap;flex:0 0 auto;margin:2px 0 8px;font-size:12.5px;color:var(--muted)}
+.surah-legend .lg{display:flex;align-items:center;gap:5px}
+.surah-legend .lg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.lg-done i{background:#1E8E5A}
+.lg-cur i{background:#D07A1E}
+.lg-todo i{background:#C3C9C5}
+
+.surah-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;flex:0 0 auto;margin-bottom:16px}
+@media (max-width:360px){.surah-list{grid-template-columns:1fr}}
+.srow{
+  display:flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;
+  font-size:14px;font-weight:600;text-align:left;border-radius:11px;
+  padding:9px 10px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);min-width:0;transition:transform .1s,background .15s;
+}
+.srow:active{transform:scale(.98)}
+.srow .snum{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:20px}
+.srow .sname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.srow .scount{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.srow .scur{font-size:13px;flex:0 0 auto;display:none}
+
+.srow.s-done{background:rgba(30,142,90,.14);border-color:rgba(30,142,90,.45);color:#155747}
+.srow.s-done .snum,.srow.s-done .scount{color:#1E8E5A}
+.srow.s-part{background:rgba(208,122,30,.10);border-color:rgba(208,122,30,.45);color:#8A4F11}
+.srow.s-part .snum,.srow.s-part .scount{color:#B26414}
+.srow .scur{display:none}
+.srow.s-cur .scur{display:inline}
+.srow.s-cur{background:rgba(255,150,30,.20);border-color:#D07A1E;color:#8A4F11;box-shadow:0 0 0 2px rgba(208,122,30,.18)}
+.srow.s-cur .sname{font-weight:700}
+.srow.s-cur .snum,.srow.s-cur .scount,.srow.s-cur .scur{color:#D07A1E}
+.srow.s-todo{background:var(--surface);color:var(--muted)}
+.srow.s-todo .snum,.srow.s-todo .scount{color:#9AA79F}

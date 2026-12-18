@@ -1,0 +1,1894 @@
+/* ============================================================
+   My Quran Journey — v2 (spec 1.0.0)
+   Parent-controlled listening/memorization usable without looking at the screen.
+   ============================================================ */
+(function () {
+'use strict';
+
+const Q = window.QURAN;
+const PAGES_RAW = Q.pages;
+const SURAHS = Q.surahs;
+const TR = Q.tr;
+
+/* PRESENTATION MERGE (Chief, 2026-12-18): Madinah page 1 (Fâtiha) and page 2
+   (Bakara 1-5, "Elif Lâm Mîm") are shown as ONE page 1. quran-data.js is never
+   touched (RULES R1): the merged page is derived here at boot. Displayed total
+   becomes 603 pages; every later page keeps its data and shifts one number. */
+const PAGES = (function () {
+  const a = PAGES_RAW[0], b = PAGES_RAW[1];
+  const merged = {
+    p: 1, n: a.n + b.n,
+    l: a.l.concat(b.l),
+    v: a.v.concat(b.v),
+    h: (a.h || []).concat((b.h || []).map(h => Object.assign({}, h, { line: h.line + a.l.length })))
+  };
+  return [merged].concat(PAGES_RAW.slice(2).map(pg => Object.assign({}, pg, { p: pg.p - 1 })));
+})();
+const PAGE_COUNT = PAGES.length;            // 603 (Fâtiha + Bakara 1-5 merged)
+
+/* every verse key that really exists in the data — used to sanitise saved
+   progress (a bogus key would otherwise crash the Progress screen). */
+const ALL_VERSE_KEYS = new Set();
+PAGES.forEach(pg => pg.v.forEach(v => ALL_VERSE_KEYS.add(v.k)));
+const TOTAL_VERSES = ALL_VERSE_KEYS.size;   // 6236
+
+const STORE_KEY = 'quran_journey_v2';
+const AUDIO_BASE = {
+  abdulbasit_murattal: 'https://everyayah.com/data/Abdul_Basit_Murattal_192kbps'
+};
+/* fixed audio clips: basmala before every play, "sadaqallahul azim" on stop. 2x speed. */
+const CLIP_BISMILLAH = 'audio/bismillah.mp3';
+const CLIP_SADAQALLAH = 'audio/sadaqallah.mp3';
+const CLIP_RATE = 1.5;
+
+/* Fâtiha 1:1 IS the basmala and IS a verse (Chief, 2026-12-18): numbered,
+   clickable, confirmable and playable like every other verse. The basmala
+   header lines of the other surahs live in pages[].h (type "bismillah") and
+   stay headers — no key is excluded from verses any more. */
+const BASMALA_VERSE_KEYS = new Set();
+function isBasmalaVerse(k) { return BASMALA_VERSE_KEYS.has(k); }
+/* the basmala verse itself: never play the fixed basmala clip right before it */
+const BASMALA_KEY = '1:1';
+
+const VERSE_ORDER = [];
+const PAGE_OF_VERSE = {};
+const VERSE_INDEX = {};
+
+PAGES.forEach(pg => {
+  pg.v.forEach(v => {
+    if (isBasmalaVerse(v.k)) return;
+    VERSE_ORDER.push(v.k);
+    PAGE_OF_VERSE[v.k] = pg.p;
+  });
+});
+
+/* playable / memorizable verse keys of a page (basmala excluded) */
+function pageVerseKeys(pg) {
+  return pg.v.map(v => v.k).filter(k => !isBasmalaVerse(k));
+}
+function pageVerseTotal(p) {
+  return pageVerseKeys(PAGES[p - 1]).length;
+}
+function firstVerseKeyOfPage(p) {
+  const keys = pageVerseKeys(PAGES[p - 1]);
+  return keys.length ? keys[0] : null;
+}
+
+const RECITERS = [
+  { id: 'abdulbasit_murattal', name: 'Abdulbasit Abdussamed (Murattal)' }
+];
+
+/* ---------------- state ---------------- */
+const DEFAULT_STATE = {
+  progress: {
+    planStartVerseId: null,
+    confirmedVerseIds: [],
+    lastConfirmedVerseId: null,
+    lastSelectedVerseId: null,
+    lastListenedVerseId: null,
+    bookmark: null,          // { page, surah, verse, at } — automatic
+    pagesRead: {},           // page -> true (pages read)
+    lastPage: null
+  },
+  session: {
+    pageNumber: 1,
+    selectedVerseId: null,
+    activeVerseId: null,
+    status: 'idle',
+    mode: 'memorization',
+    completedNaturally: false
+  },
+  settings: {
+    showMascot: true,
+    playWithScreenLocked: true,
+    loopPage: false,
+    defaultMode: 'memorization',
+    repeatCount: 2,
+    pauseSeconds: 8,
+    maxSessionMinutes: 5
+  },
+  selectedReciterId: 'abdulbasit_murattal',
+  v: 2                       // presentation schema (2 = Fâtiha+Bakara 1-5 merged into page 1)
+};
+
+const LEGACY_STORE_KEY = 'kuran_yolculugum_v2';
+
+let S = load();
+function load() {
+  try {
+    // migrate progress saved under the old Turkish storage key
+    let raw = localStorage.getItem(STORE_KEY);
+    if (!raw) {
+      const old = localStorage.getItem(LEGACY_STORE_KEY);
+      if (old) { localStorage.setItem(STORE_KEY, old); raw = old; }
+    }
+    if (!raw) return clone(DEFAULT_STATE);
+    const p = JSON.parse(raw);
+    const out = clone(DEFAULT_STATE);
+    if (p.progress) Object.assign(out.progress, p.progress);
+    if (p.session) Object.assign(out.session, p.session);
+    if (p.settings) Object.assign(out.settings, p.settings);
+    if (p.selectedReciterId) out.selectedReciterId = p.selectedReciterId;
+    if (!Array.isArray(out.progress.confirmedVerseIds)) out.progress.confirmedVerseIds = [];
+
+    // --- schema v1 -> v2: Madinah pages 1 and 2 are now ONE page 1 ---------
+    // Verses keep their keys, so only page numbers move: old 3..604 -> 2..603,
+    // old 1 and 2 -> 1.
+    if ((p.v || 1) < 2) {
+      const mapPage = (n) => (n >= 3 ? n - 1 : 1);
+      if (out.session.pageNumber) out.session.pageNumber = mapPage(out.session.pageNumber);
+      if (out.progress.lastPage) out.progress.lastPage = mapPage(out.progress.lastPage);
+      if (out.progress.bookmark && out.progress.bookmark.page) {
+        out.progress.bookmark.page = mapPage(out.progress.bookmark.page);
+      }
+      const read = {};
+      Object.keys(out.progress.pagesRead || {}).forEach(k => {
+        const n = parseInt(String(k).replace(/^p/, ''), 10);
+        if (!n) return;
+        read['p' + mapPage(n)] = true;
+      });
+      out.progress.pagesRead = read;
+      out.v = 2;
+    }
+
+    // --- sanitise saved progress ------------------------------------------
+    // Only real verse keys survive, duplicates are dropped, and the "last
+    // confirmed" pointer must point at a key that is actually in the list.
+    const seenK = new Set();
+    out.progress.confirmedVerseIds = (out.progress.confirmedVerseIds || []).filter(k => {
+      if (typeof k !== 'string') return false;
+      if (seenK.has(k) || !ALL_VERSE_KEYS.has(k)) return false;
+      seenK.add(k);
+      return true;
+    });
+    if (out.progress.lastConfirmedVerseId && out.progress.confirmedVerseIds.indexOf(out.progress.lastConfirmedVerseId) === -1) {
+      out.progress.lastConfirmedVerseId = out.progress.confirmedVerseIds.length
+        ? out.progress.confirmedVerseIds[out.progress.confirmedVerseIds.length - 1] : null;
+    }
+    return out;
+  } catch (e) { return clone(DEFAULT_STATE); }
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+let saveTimer = null;
+function save(now) {
+  clearTimeout(saveTimer);
+  const doSave = () => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+  };
+  if (now) doSave(); else saveTimer = setTimeout(doSave, 140);
+}
+
+/* ---------------- data index ---------------- */
+/* Extract per-verse Arabic text from the line tokens (verified: marker
+   count equals verse count on every page, each verse lives on one page). */
+PAGES.forEach(pg => {
+  const keys = pg.v.map(v => v.k);
+  const texts = keys.map(() => '');
+  let i = 0;
+  pg.l.forEach(line => {
+    line.forEach(tk => {
+      if (i >= keys.length) return;
+      if (tk && typeof tk === 'object' && tk.e !== undefined) {
+        i++;                                  // marker closes current verse
+      } else if (typeof tk === 'string') {
+        texts[i] += (texts[i] ? ' ' : '') + tk;
+      }
+    });
+  });
+  keys.forEach((k, n) => {
+    VERSE_INDEX[k] = {
+      id: k,
+      surahNumber: parseInt(k.split(':')[0], 10),
+      verseNumber: parseInt(k.split(':')[1], 10),
+      surahName: SURAHS[parseInt(k.split(':')[0], 10) - 1].name_tr,
+      pageNumber: pg.p,
+      arabicText: texts[n]
+    };
+  });
+});
+
+function verseInfo(k) { return VERSE_INDEX[k] || null; }
+
+/* Kufan numbering: 1:1 is the basmala, so Fâtiha shows 1..7 exactly as the data
+   numbers them. No display shift any more (Chief, 2026-12-18). */
+function displayVerseNumber(k, dataNumber) {
+  return dataNumber;
+}
+function verseLabel(k) {
+  const v = VERSE_INDEX[k];
+  if (!v) return '';
+  return v.surahName + ' · ' + displayVerseNumber(k, v.verseNumber) + '. verse';
+}
+function verseMeaning(k) { return TR[k] || ''; }
+
+function pageSurahs(p) {
+  const pg = PAGES[p - 1]; const seen = new Set(); const out = [];
+  pg.v.forEach(v => {
+    if (isBasmalaVerse(v.k)) return;
+    const sn = parseInt(v.k.split(':')[0], 10);
+    if (!seen.has(sn)) { seen.add(sn); out.push(SURAHS[sn - 1]); }
+  });
+  return out;
+}
+function pageHeading(p) {
+  const ss = pageSurahs(p);
+  if (!ss.length) return 'Page ' + p;
+  // list every surah on the page, not just the first and last
+  return ss.map(s => s.name_tr).join(' · ');
+}
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(t) {
+  return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------------- audio element ---------------- */
+const audio = new Audio();
+audio.preload = 'auto';
+audio.setAttribute('playsinline', '');
+audio.style.position = 'absolute';
+audio.style.width = '0';
+audio.style.height = '0';
+document.body.appendChild(audio);
+
+function ayahUrl(key) {
+  const [s, a] = key.split(':').map(Number);
+  const base = AUDIO_BASE[S.selectedReciterId] || AUDIO_BASE.abdulbasit_murattal;
+  return base + '/' + String(s).padStart(3, '0') + String(a).padStart(3, '0') + '.mp3';
+}
+
+/* ---------------- navigation ---------------- */
+let currentScreen = 'home';
+
+function showScreen(name) {
+  $$('.screen').forEach(el => el.classList.toggle('active', el.dataset.screen === name));
+  currentScreen = name;
+  closeSheets();
+  if (name === 'home') renderHome();
+  if (name === 'parentPanel') renderParentPanel();
+  if (name === 'plan') renderPlan();
+  if (name === 'progress') renderProgress();
+  if (name === 'settings') renderSettings();
+  applyMascotVisibility();
+  renderSourceInfo();
+}
+
+/* ---------------- status labels ---------------- */
+const STATUS_LABEL = {
+  idle: 'Ready to listen',
+  loading: 'Preparing audio',
+  playing: 'Listen',
+  stopped: 'Playback stopped',
+  finished: 'Stopping here for tonight',
+  error: 'Could not start audio'
+};
+
+/* ---------------- progress helpers ---------------- */
+function confirmedSet() { return new Set(S.progress.confirmedVerseIds); }
+function isConfirmed(k) { return S.progress.confirmedVerseIds.indexOf(k) !== -1; }
+
+/* how many DISTINCT real verses are confirmed (never counts duplicates or
+   keys that do not exist in the data) */
+function confirmedCount() {
+  let n = 0;
+  const seen = new Set();
+  S.progress.confirmedVerseIds.forEach(k => {
+    if (typeof k !== 'string' || seen.has(k) || !ALL_VERSE_KEYS.has(k)) return;
+    seen.add(k);
+    n++;
+  });
+  return n;
+}
+
+/* overall progress is VERSE based: a partly memorized page still counts
+   (Chief, 2026-12-18 — page-only counting made Fâtiha 7/7 read as 0%).
+   Two decimals so a single confirmed verse is not rounded away to 0%. */
+function progressPercent() {
+  if (!TOTAL_VERSES) return 0;
+  return Math.round(confirmedCount() / TOTAL_VERSES * 10000) / 100;
+}
+function formatPercent(pct) {
+  if (!pct) return '0%';
+  let s = pct.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  return s + '%';
+}
+
+function firstUnconfirmedFromStart() {
+  const start = S.progress.planStartVerseId;
+  let idx = 0;
+  if (start) {
+    const i = VERSE_ORDER.indexOf(start);
+    if (i >= 0) idx = i;
+  }
+  for (let i = idx; i < VERSE_ORDER.length; i++) {
+    if (!isConfirmed(VERSE_ORDER[i])) return VERSE_ORDER[i];
+  }
+  for (let i = 0; i < idx; i++) {
+    if (!isConfirmed(VERSE_ORDER[i])) return VERSE_ORDER[i];
+  }
+  return null;   // everything confirmed
+}
+
+function completedPageCount() {
+  let n = 0;
+  PAGES.forEach(pg => {
+    const keys = pageVerseKeys(pg);
+    if (keys.length && keys.every(k => isConfirmed(k))) n++;
+  });
+  return n;
+}
+
+/* pages with at least one confirmed verse ("started") — kept for reference only;
+   a started page is NOT a star (Chief, 2026-12-19: one star per fully memorized page) */
+function startedPageCount() {
+  let n = 0;
+  PAGES.forEach(pg => {
+    const keys = pageVerseKeys(pg);
+    if (keys.length && keys.some(k => isConfirmed(k))) n++;
+  });
+  return n;
+}
+
+function pageConfirmedCount(p) {
+  const pg = PAGES[p - 1];
+  if (!pg) return 0;
+  return pageVerseKeys(pg).filter(k => isConfirmed(k)).length;
+}
+
+/* ---------------- mascot (cat sticker) ---------------- */
+let catIdx = 0;
+function pickCat() {
+  const prev = catIdx;
+  let n = prev;
+  for (let i = 0; i < 8 && n === prev; i++) n = Math.floor(Math.random() * 100);
+  catIdx = n;
+  return n;
+}
+function catSvgAt(i) {
+  return (window.catSvg ? window.catSvg(i) : '');
+}
+function applyMascotVisibility() {
+  const show = !!S.settings.showMascot;
+  const a = $('#homeMascot'), b = $('#summaryMascot');
+  const svg = show ? catSvgAt(catIdx) : '';
+  if (a) { a.innerHTML = svg; a.hidden = !show; }
+  if (b) { b.innerHTML = svg; b.hidden = !show; }
+  if (currentScreen === 'reader') { const a2 = $('#homeMascot'); if (a2) a2.hidden = true; }
+}
+
+/* ---------------- toast / dialog ---------------- */
+let toastTimer = null;
+function toast(msg, actionLabel, actionFn) {
+  const t = $('#toast'), txt = $('#toastText'), act = $('#toastAction');
+  txt.textContent = msg;
+  if (actionLabel && actionFn) {
+    act.textContent = actionLabel;
+    act.hidden = false;
+    act.onclick = () => { act.hidden = true; t.hidden = true; actionFn(); };
+  } else {
+    act.hidden = true;
+    act.onclick = null;
+  }
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; act.hidden = true; }, 4200);
+}
+
+let dialogAction = null;
+function openDialog({ title, body, confirmLabel, cancelLabel, onConfirm }) {
+  $('#dialogTitle').textContent = title;
+  $('#dialogBody').textContent = body;
+  $('#dialogConfirm').textContent = confirmLabel;
+  $('#dialogCancel').textContent = cancelLabel;
+  dialogAction = onConfirm;
+  $('#dialogBackdrop').hidden = false;
+}
+function closeDialog() { $('#dialogBackdrop').hidden = true; dialogAction = null; }
+
+/* ---------------- sheets ---------------- */
+function openSheet(id) {
+  $('#sheetBackdrop').hidden = false;
+  $('#' + id).hidden = false;
+}
+function closeSheets() {
+  $('#sheetBackdrop').hidden = true;
+  $$('.sheet').forEach(s => s.hidden = true);
+}
+
+/* ---------------- HOME ---------------- */
+function renderHome() {
+  const card = $('#resumeCard');
+  const fields = $('#resumeFields');
+  const caption = $('#homeCaption');
+
+  const next = S.progress.lastSelectedVerseId || S.session.selectedVerseId || firstUnconfirmedFromStart();
+  if (!next) {
+    // completed state
+    card.classList.add('completed');
+    const btn = card.querySelector('button[data-action]');
+    card.querySelector('.card-kicker').textContent = 'Memorization plan complete';
+    fields.innerHTML = '<div class="resume-field"><span class="rfl">Status</span>' +
+      '<span class="rfv">All verses confirmed</span></div>';
+    btn.dataset.action = 'openReview';
+    btn.innerHTML = '<span>Review</span><span aria-hidden="true">→</span>';
+  } else {
+    card.classList.remove('completed');
+    const v = verseInfo(next);
+    const bm = S.progress.bookmark;
+    const bmKey = (bm && bm.verseKey && bm.page === v.pageNumber) ? bm.verseKey : null;
+    card.querySelector('.card-kicker').textContent = 'Where you left off';
+    fields.innerHTML =
+      '<div class="resume-field"><span class="rfl">Verse</span>' +
+      '<span class="rfv">' + esc(bmKey ? verseLabel(bmKey) : verseLabel(next)) + '</span></div>' +
+      '<div class="resume-field"><span class="rfl">Red thread</span>' +
+      '<span class="rfv">' + (bm && bm.page ? ('Page ' + bm.page) : '—') + '</span></div>';
+    const btn = card.querySelector('button[data-action]');
+    btn.dataset.action = 'openNextUnconfirmedVerse';
+    btn.innerHTML = '<span>Continue memorizing</span><span aria-hidden="true">→</span>';
+  }
+
+  // caption: last confirmed
+  const lc = S.progress.lastConfirmedVerseId;
+  if (lc && verseInfo(lc)) {
+    const v = verseInfo(lc);
+    caption.hidden = false;
+    caption.textContent = 'Last confirmed: ' + verseLabel(lc);
+  } else {
+    caption.hidden = true;
+  }
+
+  const pb = $('#homePageLabel');
+  if (pb) pb.textContent = 'Page ' + (S.progress.lastPage || S.session.pageNumber || 1);
+
+  applyMascotVisibility();
+  renderSourceInfo();
+}
+
+/* ---------------- numbered wheel (iOS style) ---------------- */
+const WHEEL_ITEM_H = 44;
+let wheelPage = 1;
+let wheelSource = 'home';
+let wheelBuilt = false;
+
+let wheelProgrammatic = false;
+
+function paintWheelActive(p) {
+  const w = $('#pageWheel');
+  if (!w) return;
+  const cur = w.querySelector('.wheel-item.is-active');
+  if (cur) cur.classList.remove('is-active');
+  const el = w.querySelector('.wheel-item[data-page="' + p + '"]');
+  if (el) el.classList.add('is-active');
+}
+
+function buildWheel() {
+  const w = $('#pageWheel');
+  if (!w || wheelBuilt) return;
+  let html = '';
+  for (let i = 1; i <= PAGE_COUNT; i++) {
+    html += '<div class="wheel-item" role="option" data-page="' + i + '">' + i + '</div>';
+  }
+  w.innerHTML = html;
+  w.addEventListener('scroll', () => {
+    if (wheelProgrammatic) return;
+    const p = wheelValue();
+    wheelPage = p;
+    const h = $('#wheelHint');
+    if (h) h.textContent = 'Page ' + p + ' of ' + PAGE_COUNT;
+    paintWheelActive(p);
+  }, { passive: true });
+  w.addEventListener('click', e => {
+    const it = e.target.closest('.wheel-item');
+    if (it) setWheelValue(parseInt(it.dataset.page, 10));
+  });
+  wheelBuilt = true;
+}
+
+function wheelValue() {
+  const w = $('#pageWheel');
+  if (!w) return wheelPage;
+  return Math.max(1, Math.min(PAGE_COUNT, Math.round(w.scrollTop / WHEEL_ITEM_H) + 1));
+}
+
+function setWheelValue(p) {
+  const w = $('#pageWheel');
+  p = Math.max(1, Math.min(PAGE_COUNT, p));
+  wheelPage = p;
+  if (w) {
+    wheelProgrammatic = true;
+    w.scrollTop = (p - 1) * WHEEL_ITEM_H;
+    clearTimeout(wheelProgTimer);
+    wheelProgTimer = setTimeout(() => { wheelProgrammatic = false; }, 90);
+  }
+  const h = $('#wheelHint');
+  if (h) h.textContent = 'Page ' + p + ' of ' + PAGE_COUNT;
+  paintWheelActive(p);
+}
+let wheelProgTimer = null;
+function stepWheel(d) { setWheelValue(wheelPage + d); }
+
+function openPageWheel(source, page) {
+  buildWheel();
+  wheelSource = source;
+  openSheet('sheet-pageJump');
+  requestAnimationFrame(() => {
+    setWheelValue(page || 1);
+    $('#pageWheel').focus({ preventScroll: true });
+  });
+}
+
+function initWheel() {
+  const w = $('#pageWheel');
+  if (!w) return;
+  w.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); stepWheel(1); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); stepWheel(-1); }
+    if (e.key === 'PageDown') { e.preventDefault(); stepWheel(10); }
+    if (e.key === 'PageUp') { e.preventDefault(); stepWheel(-10); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const p = wheelPage; closeSheets(); openPage(p, { selectFirst: true });
+    }
+  });
+}
+
+/* ---------------- READER: mushaf render ---------------- */
+function renderMushaf(pageNum) {
+  const pg = PAGES[pageNum - 1];
+  const el = $('#mushaf');
+  el.innerHTML = '';
+  let vi = 0;
+
+  const segFor = (parent, key) => {
+    const s = document.createElement('span');
+    s.className = 'vseg';
+    if (key) s.dataset.v = key;
+    parent.appendChild(s);
+    return s;
+  };
+
+  pg.l.forEach((tokens, idx) => {
+    const lineNo = idx + 1;
+    const curVerse = pg.v[vi] ? pg.v[vi].k : null;
+    const hasMark = tokens.some(t => t && typeof t === 'object' && t.e !== undefined);
+    const hdr = (pg.h || []).find(h => h.line === lineNo);
+    if (hdr) {
+      const d = document.createElement('div');
+      d.className = 'mline hdr-line';
+      if (hdr.t === 'name') {
+        const box = document.createElement('div');
+        box.className = 'sura-head';
+        box.textContent = hdr.ar;
+        d.appendChild(box);
+      } else {
+        const b = document.createElement('div');
+        b.className = 'bismillah';
+        b.textContent = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
+        d.appendChild(b);
+      }
+      el.appendChild(d);
+      return;
+    }
+    if (!tokens.length) {
+      const d = document.createElement('div');
+      d.className = 'mline';
+      d.innerHTML = '&nbsp;';
+      el.appendChild(d);
+      return;
+    }
+
+    const line = document.createElement('div');
+    line.className = 'mline';
+    line.dataset.line = lineNo;
+
+    let seg = null, segKey = null;
+    const curKey = () => (pg.v[vi] ? pg.v[vi].k : null);
+
+    tokens.forEach(tk => {
+      if (tk && typeof tk === 'object' && tk.e !== undefined) {
+        const k = curKey();
+        if (!seg || segKey !== k) { seg = segFor(line, k); segKey = k; }
+        const m = document.createElement('span');
+        m.className = 'ayah';
+        m.textContent = toArabicDigits(displayVerseNumber(k, tk.e));
+        seg.appendChild(m);
+        if (k && isConfirmed(k)) {
+          m.classList.add('is-checked');
+          const chk = document.createElement('span');
+          chk.className = 'vcheck';
+          chk.textContent = '✓';
+          m.appendChild(chk);
+        }
+        vi++;
+        seg = null; segKey = null;
+      } else {
+        const k = curKey();
+        if (!seg || segKey !== k) { seg = segFor(line, k); segKey = k; }
+        const sp = document.createElement('span');
+        sp.textContent = tk;
+        seg.appendChild(sp);
+      }
+    });
+
+    el.appendChild(line);
+  });
+
+  fitPage(pageNum);
+}
+
+function toArabicDigits(n) {
+  const map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return String(n).split('').map(c => map[+c] || c).join('');
+}
+
+/* shrink Arabic size until the page fits both axes */
+function fitPage(pageNum) {
+  // The Quran text and line breaks are NEVER touched and words are never spread:
+  // only font size and line height are adjusted until the page fits.
+  const wrap = document.querySelector('.mushaf-wrap');
+  const el = $('#mushaf');
+  if (!wrap || !el) return;
+
+  const bodyLines = () => [...el.querySelectorAll('.mline')].filter(
+    l => !l.classList.contains('hdr-line') && l.children.length &&
+         l.querySelector('.vseg')
+  );
+  const reset = () => {
+    el.querySelectorAll('.mline').forEach(l => {
+      l.style.wordSpacing = '';
+      l.querySelectorAll('.vseg > span').forEach(t => { t.style.marginInlineStart = ''; });
+    });
+  };
+
+  // AmiriQuran's ink is taller than its em box: ascender 1.12em + descender
+  // 0.74em (measured on the real woff2 with a canvas scan). At small sizes the
+  // glyphs need ~2.05em of line box, at 30px they need ~2.30em — the ratio
+  // drifts with size because the marks do not scale linearly. So the floor is
+  // the measured lhFloor() table below, and the loop still verifies per page
+  // that no line's ink is clipped.
+  const LH_MAX = 3.4;   // loosest we allow (keeps the page from looking sparse)
+
+  // The wrap has its own padding; clientHeight includes it, scrollHeight does
+  // not. Without subtracting it a page could overflow by up to 8px and still
+  // read as "fits", which left a few scrollable pixels on most pages.
+  const usable = () => {
+    const cs = getComputedStyle(wrap);
+    return wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  };
+  const tooTall = () => el.scrollHeight > usable() + 0.01;
+
+  // vertical clipping of the glyph marks (the "harakat" cut) is a hard fail,
+  // independent of the page budget: grow the line box until no line clips.
+  const clippedLines = () => bodyLines().filter(l => l.scrollHeight > l.clientHeight + 1).length;
+
+  // line-height floor as a function of font size, measured on the real font:
+  // 13-15px -> 2.05, 17-18 -> 2.10, 20-23 -> 2.20, 26 -> 2.25, 29 -> 2.30,
+  // 34 -> 2.35. Below these values the marks get cut vertically.
+  const lhFloor = px => {
+    const table = [[15, 2.05], [18, 2.10], [20, 2.20], [23, 2.20], [26, 2.25], [29, 2.30], [34, 2.35]];
+    for (const [maxPx, lh] of table) if (px <= maxPx) return lh;
+    return 2.35;
+  };
+
+  let size = 34, lh = lhFloor(size);
+  el.style.setProperty('--ar-size', size + 'px');
+  el.style.setProperty('--ar-lh', lh);
+  reset();
+
+  // natural width: does the line content fit the box
+  const overflow = () => {
+    let worst = 0;
+    for (const l of bodyLines()) {
+      const d = l.scrollWidth - l.clientWidth;
+      if (d > worst) worst = d;
+    }
+    return worst;
+  };
+
+  // 1) font size: the BIGGEST size that still fits the page, measured at the
+  //    tightest line height. Width and height are both hard limits; how much
+  //    air sits between the lines is decided afterwards (step 2), so the page
+  //    ends up filled edge to edge instead of half empty.
+  let guard = 0;
+  while ((overflow() > 1 || tooTall() || clippedLines() > 0) && size > 10 && guard < 90) {
+    size -= 0.5; guard++;
+    lh = lhFloor(size);
+    el.style.setProperty('--ar-size', size + 'px');
+    el.style.setProperty('--ar-lh', lh);
+  }
+
+  // 2) line height: give back every spare pixel as breathing room, up to
+  //    LH_MAX. Only --ar-lh moves here: the text, its words and its line
+  //    breaks are untouched (R1b).
+  let g3 = 0;
+  while (lh < LH_MAX && g3 < 60) {
+    const prev = lh;
+    lh += 0.05;
+    el.style.setProperty('--ar-lh', lh);
+    if (tooTall()) {
+      lh = prev;
+      el.style.setProperty('--ar-lh', lh);
+      break;
+    }
+    g3++;
+  }
+
+  // 3) NO word stretching. Chief's rule: the Quran text keeps its natural
+  //    spacing — never pad gaps between words to fill the line. Lines stay
+  //    right-aligned exactly as written; only font size / line height breathe.
+  el.dataset.fit = size.toFixed(1) + 'px/' + lh.toFixed(2);
+}
+
+/* ---------------- READER: verse state ---------------- */
+/* ---------------- all-verses-memorized star ---------------- */
+function pageAllConfirmed(p) {
+  const pg = PAGES[p - 1];
+  if (!pg) return false;
+  const keys = pageVerseKeys(pg);
+  if (!keys.length) return false;
+  return keys.every(k => isConfirmed(k));
+}
+/* A star means exactly one thing (Chief, 2026-12-19): this whole page is
+   memorized. One star per fully memorized page, nothing for a partial page.
+   The number on it is the total of fully memorized pages. */
+function updatePageStar() {
+  const el = document.getElementById('pageStar');
+  if (!el) return;
+  const all = pageAllConfirmed(S.session.pageNumber);
+  const numEl = document.getElementById('pageStarNum');
+  if (numEl) numEl.textContent = String(completedPageCount());
+  el.setAttribute('aria-label', all
+    ? 'All verses on this page are memorized'
+    : 'This page is not memorized yet');
+  const stage = el.closest('.page-stage') || el.parentElement;
+  if (stage) {
+    const had = stage.classList.contains('has-star');
+    if (had !== all) {
+      stage.classList.toggle('has-star', all);
+      if (currentScreen === 'reader') fitPage(S.session.pageNumber);
+    }
+  }
+  if (all && el.hidden) {
+    el.hidden = false;
+    el.classList.remove('star-pop');
+    void el.offsetWidth;
+  }
+  if (!all) {
+    el.hidden = true;
+  }
+}
+
+function applyVerseStates() {
+  const keys = new Set();
+  $$('#mushaf [data-v]').forEach(el => keys.add(el.dataset.v));
+  keys.forEach(k => {
+    $$('#mushaf [data-v="' + cssEscape(k) + '"]').forEach(el => {
+      el.classList.remove('v-selected', 'v-playing');
+    });
+  });
+  const st = S.session;
+  if (st.activeVerseId && (st.status === 'playing' || st.status === 'loading')) {
+    paintVerse(st.activeVerseId, 'v-playing');
+  } else if (st.selectedVerseId) {
+    paintVerse(st.selectedVerseId, 'v-selected');
+  }
+  // accessibility
+  $$('#mushaf [data-v]').forEach(el => el.removeAttribute('aria-label'));
+  if (st.selectedVerseId) paintAria(st.selectedVerseId, 'Selected verse');
+  if (st.activeVerseId && (st.status === 'playing' || st.status === 'loading')) paintAria(st.activeVerseId, 'Playing verse');
+  $$('#mushaf [data-v]').forEach(el => {
+    const k = el.dataset.v;
+    if (isConfirmed(k)) el.setAttribute('aria-label', (el.getAttribute('aria-label') ? el.getAttribute('aria-label') + ', ' : '') + 'Memorized');
+  });
+  updatePageStar();
+  updateFocusCard();
+}
+function paintVerse(k, cls) {
+  $$('#mushaf [data-v="' + cssEscape(k) + '"]').forEach(el => el.classList.add(cls));
+}
+function paintAria(k, label) {
+  $$('#mushaf [data-v="' + cssEscape(k) + '"]').forEach(el => el.setAttribute('aria-label', label));
+}
+function cssEscape(s) { return String(s).replace(/"/g, '\\"'); }
+
+/* ---------------- FOCUS CARD (recitation) ----------------
+   While a verse is being recited, that verse is shown alone on the stage in
+   large type so it is easy to follow. Same text, read-only (RULES R1): the
+   card only READS verseInfo(k).arabicText. It does not reorder words; lines
+   may wrap differently here than on the mushaf page (presentation layer). */
+let focusKey = null;
+function updateFocusCard() {
+  const card = $('#focusCard');
+  if (!card) return;
+  const st = S.session;
+  const show = !!st.activeVerseId && (st.status === 'playing' || st.status === 'loading') &&
+               (currentScreen === 'reader');
+  const stage = card.closest('.page-stage');
+  if (stage) stage.classList.toggle('focus-on', show);
+  if (!show) {
+    if (!card.hidden) card.hidden = true;
+    focusKey = null;
+    return;
+  }
+  card.hidden = false;
+  const k = st.activeVerseId;
+  const v = verseInfo(k);
+  if (!v) { card.hidden = true; return; }
+  const label = $('#focusLabel'), txt = $('#focusText'), ar = $('#focusAr');
+  if (!label || !txt || !ar) return;
+
+  if (focusKey !== k) {
+    focusKey = k;
+    label.textContent = v.surahName + ' · ' + displayVerseNumber(k, v.verseNumber) + '. verse';
+    ar.classList.add('swap');
+    setTimeout(() => {
+      ar.textContent = v.arabicText;
+      fitFocusText();
+      ar.classList.remove('swap');
+    }, 90);
+  } else {
+    fitFocusText();
+  }
+}
+
+/* biggest font size (down to a 18px floor) at which the verse fits the card;
+   if it still does not fit at the floor, the card scrolls instead of shrinking
+   further (long verses such as 2:282). */
+function fitFocusText() {
+  const txt = $('#focusText'), ar = $('#focusAr');
+  if (!txt || !ar) return;
+  txt.classList.remove('focus-scroll');
+  const box = () => ({ w: txt.clientWidth, h: txt.clientHeight });
+  const fits = () => ar.scrollHeight <= txt.clientHeight + 0.5 &&
+                     ar.scrollWidth <= txt.clientWidth + 0.5;
+  let size = 44;
+  const floor = 18;
+  for (; size >= floor; size -= 1) {
+    ar.style.setProperty('--focus-size', size + 'px');
+    ar.style.setProperty('--focus-lh', size >= 30 ? 2.15 : 2.1);
+    if (fits()) return;
+  }
+  // floor reached: keep readable size and let the card scroll
+  txt.classList.add('focus-scroll');
+}
+
+function scrollVerseIntoView(k) {
+  const first = document.querySelector('#mushaf [data-v="' + cssEscape(k) + '"]');
+  if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+/* ---------------- PAGE NAVIGATION BAR ---------------- */
+function updatePageNav() {
+  const mid = document.getElementById('pnavMid');
+  if (!mid) return;
+  const p = S.session.pageNumber;
+  const pg = PAGES[p - 1];
+  const ss = pageSurahs(p);
+  const surah = ss.map(s => s.name_tr).join(' · ');
+  mid.textContent = p + ' / ' + PAGE_COUNT + (surah ? ' · ' + surah : '');
+  const prev = document.querySelector('[data-action="prevPage"]');
+  const next = document.querySelector('[data-action="nextPage"]');
+  if (prev) prev.disabled = p <= 1;
+  if (next) next.disabled = p >= PAGE_COUNT;
+}
+
+/* ---------------- BOOKMARK (where you left off) ---------------- */
+// The ribbon marks the page where listening last stopped. Simply turning a
+// page does not move it; it is progress metadata only.
+function setBookmark(page) {
+  const pg = PAGES[page - 1];
+  if (!pg || !pg.v.length) return;
+  if (!S.progress.bookmark) {
+    const first = firstVerseKeyOfPage(page);
+    const v = verseInfo(first);
+    S.progress.bookmark = {
+      page: page,
+      verseKey: first,
+      surah: v ? v.surahName : '',
+      verse: v ? v.verseNumber : null,
+      at: Date.now()
+    };
+  }
+  S.progress.lastPage = page;
+  if (!S.progress.pagesRead) S.progress.pagesRead = {};
+  S.progress.pagesRead['p' + page] = true;
+  save();
+}
+
+function setBookmarkVerse(key) {
+  if (!key || isBasmalaVerse(key)) return;
+  const p = PAGE_OF_VERSE[key];
+  if (!p) return;
+  const v = verseInfo(key);
+  S.progress.bookmark = {
+    page: p,
+    verseKey: key,
+    surah: v ? v.surahName : '',
+    verse: v ? v.verseNumber : null,
+    at: Date.now()
+  };
+  S.progress.lastPage = p;
+  if (!S.progress.pagesRead) S.progress.pagesRead = {};
+  S.progress.pagesRead['p' + p] = true;
+  save();
+  updateRibbon();
+}
+
+function updateRibbon() {
+  const r = document.getElementById('pageRibbon');
+  if (!r) return;
+  const bm = S.progress.bookmark;
+  r.hidden = !(bm && bm.page === S.session.pageNumber);
+}
+
+/* ---------------- READER: translation card removed (plain mushaf) ---------------- */
+function updateTranslationCard() {}
+
+/* ---------------- READER: player UI ---------------- */
+/* lock-screen controls: keep audio alive while the screen is off (Chief: "keep
+   listening while screen locked" was not working). Pure presentation + MediaSession
+   metadata — never touches the Quran text. */
+let wakeLock = null;
+async function requestWakeLock() {
+  if (!S.settings.playWithScreenLocked) return;
+  if (!('wakeLock' in navigator)) return;
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { wakeLock = null; }
+}
+function releaseWakeLock() {
+  try { if (wakeLock) wakeLock.release(); } catch (e) {}
+  wakeLock = null;
+}
+function updateMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const k = S.session.activeVerseId || S.session.selectedVerseId;
+  const v = k ? verseInfo(k) : null;
+  try {
+    if (window.MediaMetadata) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: v ? (v.surahName + ' · ' + displayVerseNumber(k, v.verseNumber) + '. verse') : 'Quran Journey',
+        artist: 'Abdulbasit Abdussamed (Murattal)',
+        album: 'Quran Journey'
+      });
+    }
+    navigator.mediaSession.playbackState = playbackActive ? 'playing' : 'paused';
+  } catch (e) {}
+}
+function initMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const h = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {} };
+  h('play', () => { if (!playbackActive) startPlayback(); });
+  h('pause', () => { if (playbackActive) stopPlayback(); });
+  h('stop', () => { if (playbackActive) stopPlayback(); });
+  h('nexttrack', () => jumpAudioVerse(1));
+  h('previoustrack', () => jumpAudioVerse(-1));
+}
+function jumpAudioVerse(d) {
+  const cur = S.session.activeVerseId || S.session.selectedVerseId;
+  if (!cur) return;
+  const i = VERSE_ORDER.indexOf(cur);
+  const nk = VERSE_ORDER[i + d];
+  if (!nk) return;
+  const np = PAGE_OF_VERSE[nk];
+  S.session.activeVerseId = nk;
+  S.session.selectedVerseId = nk;
+  if (np !== S.session.pageNumber) {
+    S.session.pageNumber = np;
+    refreshReaderPage(np);
+    updatePageNav();
+  }
+  applyVerseStates();
+  scrollVerseIntoView(nk);
+  S.session.status = 'loading';
+  updatePlayerUI();
+  playCurrentVerse();
+}
+
+function updatePlayerUI() {
+  const st = S.session.status;
+  const statusEl = $('#playerStatus');
+  statusEl.textContent = STATUS_LABEL[st] || '';
+
+
+  const playBtn = $('#btnPlay'), stopBtn = $('#btnStop'), confBtn = $('#btnConfirm'), loopBtn = $('#btnLoop');
+  const activePlayback = st === 'loading' || st === 'playing' || clipMode !== null;
+
+  playBtn.disabled = activePlayback;
+  stopBtn.disabled = !activePlayback;
+  if (loopBtn) loopBtn.setAttribute('aria-pressed', S.settings.loopPage ? 'true' : 'false');
+  updateMediaSession();
+
+  const sel = S.session.selectedVerseId;
+  const canConfirm = !!sel && !isConfirmed(sel) && !activePlayback;
+  confBtn.disabled = !canConfirm;
+  confBtn.setAttribute('aria-pressed', sel && isConfirmed(sel) ? 'true' : 'false');
+  confBtn.title = sel && isConfirmed(sel) ? 'Confirmed' : 'Memorized';
+
+  // hint
+  const hint = $('#playerHint');
+  if (sel && isConfirmed(sel)) hint.textContent = 'This verse is memorized';
+  else if (st === 'stopped') hint.textContent = 'Press ▶ to start again';
+  else if (st === 'error') hint.textContent = 'Try again';
+  else hint.textContent = '';
+}
+
+/* ---------------- READER: open ---------------- */
+function openPage(pageNumber, opts) {
+  opts = opts || {};
+  const p = Math.max(1, Math.min(PAGE_COUNT, pageNumber));
+  // If the page is changed manually, stop the running recitation too
+  if (playbackActive || S.session.status === 'playing' || S.session.status === 'loading') {
+    playbackActive = false;
+    stopAudioOnly();
+  } else {
+    stopPlaybackTimersOnly();
+  }
+  S.session.pageNumber = p;
+  S.session.activeVerseId = null;
+  S.session.status = 'idle';
+
+  const pg = PAGES[p - 1];
+  if (opts.selectKey && !isBasmalaVerse(opts.selectKey) && pg.v.some(v => v.k === opts.selectKey)) {
+    S.session.selectedVerseId = opts.selectKey;
+  } else if (S.session.selectedVerseId && PAGE_OF_VERSE[S.session.selectedVerseId] !== p) {
+    // turning the page selects nothing: no verse is highlighted until it is
+    // tapped or recited (Chief, 2026-12-16)
+    S.session.selectedVerseId = null;
+  } else if (!S.session.selectedVerseId && S.progress.bookmark &&
+             S.progress.bookmark.page === p && S.progress.bookmark.verseKey) {
+    // back on the page where we stopped: restore that position
+    S.session.selectedVerseId = S.progress.bookmark.verseKey;
+  }
+
+  showScreen('reader');
+  setBookmark(p);
+  $('#readerPagePill').textContent = 'Page ' + p;
+  $('#readerHeading').textContent = pageHeading(p);
+  updatePageNav();
+  renderMushaf(p);
+  applyVerseStates();
+  updateTranslationCard();
+  updatePlayerUI();
+  updateRibbon();
+  save();
+
+  const sel = S.session.selectedVerseId;
+  if (sel) scrollVerseIntoView(sel);
+}
+
+/* ---------------- PLAYBACK ENGINE (kesintisiz tilavet) ---------------- */
+let playbackActive = false;
+let clipMode = null;   // null | 'bismillah' | 'sadaqallah'
+
+/* ---- fade-out at the end of every file (Chief, 2026-12-19) ----
+   Every everyayah file ends with a ~0.4s decay tail (and starts with ~0.5-1.0s
+   of room tone). Without a fade the last letter of verse N was still sounding
+   when verse N+1's lead-in hum began: heard as an overlapping "echo".
+   We ramp volume to 0 during the last FADE_OUT_MS, so the tail is gone before
+   the next file starts. Nothing in the audio DATA is touched (RULES R1/R2). */
+const FADE_OUT_MS = 170;
+let fadeTimer = null;
+let fadeState = null;   // null | 'running' | 'done'
+
+function cancelFade() {
+  if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+  fadeState = null;
+  try { audio.volume = 1; } catch (e) {}
+}
+
+function startFadeWatch() {
+  cancelFade();
+  fadeTimer = setInterval(() => {
+    if (fadeState) return;
+    const d = audio.duration;
+    if (!d || !isFinite(d)) return;
+    const rate = audio.playbackRate || 1;
+    const left = (d - audio.currentTime) * 1000 / rate;
+    if (left > FADE_OUT_MS) return;
+    if (left <= 0) return;
+    fadeState = 'running';
+    const t0 = performance.now();
+    const step = () => {
+      if (fadeState !== 'running') return;
+      const k = Math.min(1, (performance.now() - t0) / FADE_OUT_MS);
+      try { audio.volume = Math.max(0, 1 - k); } catch (e) {}
+      if (k < 1) requestAnimationFrame(step); else fadeState = 'done';
+    };
+    requestAnimationFrame(step);
+  }, 40);
+}
+
+function clearPlaybackTimers() {}
+
+function stopPlaybackTimersOnly() {
+  playbackActive = false;
+}
+
+function stopAudioOnly() {
+  cancelFade();
+  try { audio.pause(); } catch (e) {}
+  try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+}
+
+function startPlayback() {
+  let key = S.session.selectedVerseId;
+  if (!key) {
+    key = firstVerseKeyOfPage(S.session.pageNumber);
+    if (!key) return;
+    S.session.selectedVerseId = key;
+    applyVerseStates();
+  }
+  clearPlaybackTimers();
+  playbackActive = true;
+  S.session.activeVerseId = key;
+  S.session.status = 'loading';
+  S.session.completedNaturally = false;
+  updatePlayerUI();
+  updateTranslationCard();
+  applyVerseStates();
+  requestWakeLock();
+  if (key === BASMALA_KEY) playCurrentVerse();          // 1:1 IS the basmala
+  else playClip('bismillah', () => playCurrentVerse());
+}
+
+/* play a fixed clip, then run the callback (never touches verse data) */
+function playClip(name, then, rate) {
+  if (!CLIP_RATE) { then(); return; }
+  clipMode = name;
+  S.session.status = 'loading';
+  updatePlayerUI();
+  audio.src = name === 'bismillah' ? CLIP_BISMILLAH : CLIP_SADAQALLAH;
+  audio.playbackRate = rate || CLIP_RATE;
+  const p = audio.play();
+  if (p && p.catch) p.catch(err => { if (err && err.name === 'AbortError') return; clipMode = null; then(); });
+  audio._after = then;
+  startFadeWatch();
+}
+
+function playCurrentVerse() {
+  const key = S.session.activeVerseId || S.session.selectedVerseId;
+  if (!key) return;
+  S.session.status = 'loading';
+  updatePlayerUI();
+  applyVerseStates();
+
+  audio.src = ayahUrl(key);
+  audio.playbackRate = 1;
+  const p = audio.play();
+  if (p && p.catch) {
+    p.catch(err => {
+      // AbortError = we intentionally switched/stopped audio; not a real failure
+      if (err && err.name === 'AbortError') return;
+      if (!playbackActive) return;
+      S.session.status = 'error';
+      playbackActive = false;
+      updatePlayerUI();
+      toast('This verse audio could not load.', 'Try again', () => startPlayback());
+    });
+  }
+  startFadeWatch();
+}
+
+/* refresh the reader when the page changes (without breaking playback) */
+function refreshReaderPage(p) {
+  $('#readerPagePill').textContent = 'Page ' + p;
+  $('#readerHeading').textContent = pageHeading(p);
+  updatePageNav();
+  renderMushaf(p);
+  updateRibbon();
+}
+
+audio.addEventListener('playing', () => {
+  if (clipMode) return;               // clip is playing, keep "loading" state
+  if (!playbackActive) return;
+  if (S.session.status === 'loading') {
+    S.session.status = 'playing';
+    updatePlayerUI();
+    applyVerseStates();
+  }
+});
+
+audio.addEventListener('ended', () => {
+  cancelFade();
+  if (clipMode) {
+    const nxt = audio._after;
+    clipMode = null;
+    audio._after = null;
+    audio.playbackRate = 1;
+    if (nxt) nxt();
+    return;
+  }
+  if (!playbackActive) return;
+  const prev = S.session.activeVerseId;
+  S.progress.lastListenedVerseId = prev;
+  save();
+  // every verse we finish moves the red thread ("where you left off")
+  setBookmarkVerse(prev);
+
+  // continuous recitation: when a verse ends, go to the next verse (and next page if needed)
+  const i = VERSE_ORDER.indexOf(prev);
+  let nk = i >= 0 ? VERSE_ORDER[i + 1] : null;
+  if (!nk) {
+    if (S.settings.loopPage) { nk = pageVerseKeys(PAGES[S.session.pageNumber - 1])[0] || null; }
+    if (!nk) return finishSession();
+  }
+
+  // page loop: do not leave the page — start it over from its first verse
+  if (S.settings.loopPage && PAGE_OF_VERSE[nk] !== S.session.pageNumber) {
+    const keys = pageVerseKeys(PAGES[S.session.pageNumber - 1]);
+    if (keys.length) nk = keys[0];
+  }
+
+  const np = PAGE_OF_VERSE[nk];
+  S.session.activeVerseId = nk;
+  S.session.selectedVerseId = nk;
+  if (np !== S.session.pageNumber) {
+    S.session.pageNumber = np;
+    refreshReaderPage(np);
+  }
+  updateTranslationCard();
+  applyVerseStates();
+  scrollVerseIntoView(nk);
+  S.session.status = 'loading';
+  updatePlayerUI();
+
+  // when recitation reaches a new surah, pause for the basmala first
+  if (startsSurah(nk) && parseInt(nk.split(':')[0], 10) !== 9 && nk !== BASMALA_KEY) {
+    playClip('bismillah', () => playCurrentVerse());
+  } else {
+    playCurrentVerse();
+  }
+});
+
+/* true only for the first recitable verse of a surah (surah 9 has no basmala) */
+function startsSurah(key) {
+  if (!key) return false;
+  return parseInt(key.split(':')[1], 10) === 1;
+}
+
+function finishSession() {
+  playbackActive = false;
+  releaseWakeLock();
+  stopAudioOnly();
+  S.session.status = 'finished';
+  S.session.completedNaturally = true;
+  updatePlayerUI();
+  applyVerseStates();
+  save(true);
+  showScreen('sessionSummary');
+}
+
+function stopPlayback() {
+  stopPlaybackTimersOnly();
+  releaseWakeLock();
+  // where we stopped becomes the bookmark (the red ribbon marks this page)
+  if (S.session.activeVerseId) setBookmarkVerse(S.session.activeVerseId);
+  S.session.status = 'stopped';
+  S.session.activeVerseId = null;
+  updatePlayerUI();
+  applyVerseStates();
+  updateTranslationCard();
+  save();
+  // say "sadaqallahul azim" (2x) before the audio stops
+  clipMode = 'sadaqallah';
+  audio.src = CLIP_SADAQALLAH;
+  audio.playbackRate = CLIP_RATE;
+  audio._after = () => { clipMode = null; audio.playbackRate = 1; stopAudioOnly(); updatePlayerUI(); };
+  const p = audio.play();
+  if (p && p.catch) p.catch(err => { if (err && err.name === 'AbortError') return; clipMode = null; stopAudioOnly(); });
+}
+
+/* single tap on the verse number circle = mark/unmark memorized */
+function toggleVerseConfirmation(key) {
+  if (!key || isBasmalaVerse(key)) return;
+  if (isConfirmed(key)) {
+    S.progress.confirmedVerseIds = S.progress.confirmedVerseIds.filter(k => k !== key);
+    if (S.progress.lastConfirmedVerseId === key) {
+      S.progress.lastConfirmedVerseId = S.progress.confirmedVerseIds.length
+        ? S.progress.confirmedVerseIds[S.progress.confirmedVerseIds.length - 1] : null;
+    }
+  } else {
+    S.progress.confirmedVerseIds.push(key);
+    S.progress.lastConfirmedVerseId = key;
+  }
+  S.session.selectedVerseId = key;
+  S.progress.lastSelectedVerseId = key;
+  save(true);
+  renderMushaf(S.session.pageNumber);
+  applyVerseStates();
+  updatePlayerUI();
+}
+
+/* ---------------- verse selection ---------------- */
+function selectVerse(key) {
+  if (!key) return;
+  if (playbackActive) {
+    playbackActive = false;
+    clearPlaybackTimers();
+    stopAudioOnly();
+    S.session.status = 'stopped';
+    S.session.activeVerseId = null;
+  }
+  S.session.selectedVerseId = key;
+  S.progress.lastSelectedVerseId = key;
+  updateTranslationCard();
+  applyVerseStates();
+  updatePlayerUI();
+  save();
+  scrollVerseIntoView(key);
+}
+
+/* ---------------- confirmation ---------------- */
+function confirmSelectedVerse() {
+  const key = S.session.selectedVerseId;
+  if (!key) return;
+  if (playbackActive) return;                 // spec: requires playback stopped
+  if (isConfirmed(key)) return;
+
+  S.progress.confirmedVerseIds.push(key);
+  S.progress.lastConfirmedVerseId = key;
+  save(true);
+
+  renderMushaf(S.session.pageNumber);
+  applyVerseStates();
+  updatePlayerUI();
+  updateTranslationCard();
+
+  // no toast: the green check on the ayah number is the confirmation
+}
+
+function undoLastConfirmation() {
+  const key = S.progress.lastConfirmedVerseId;
+  if (!key) return;
+  S.progress.confirmedVerseIds = S.progress.confirmedVerseIds.filter(k => k !== key);
+  S.progress.lastConfirmedVerseId = S.progress.confirmedVerseIds.length
+    ? S.progress.confirmedVerseIds[S.progress.confirmedVerseIds.length - 1] : null;
+  save(true);
+  if (currentScreen === 'reader') {
+    renderMushaf(S.session.pageNumber);
+    applyVerseStates();
+    updatePlayerUI();
+  }
+  if (currentScreen === 'progress') renderProgress();
+}
+
+function requestRemoveConfirmation(key) {
+  const v = verseInfo(key);
+  openDialog({
+    title: 'Remove memorization confirmation?',
+    body: 'This verse will appear unconfirmed again.',
+    confirmLabel: 'Remove',
+    cancelLabel: 'Cancel',
+    onConfirm: () => {
+      S.progress.confirmedVerseIds = S.progress.confirmedVerseIds.filter(k => k !== key);
+      if (S.progress.lastConfirmedVerseId === key) {
+        S.progress.lastConfirmedVerseId = S.progress.confirmedVerseIds.length
+          ? S.progress.confirmedVerseIds[S.progress.confirmedVerseIds.length - 1] : null;
+      }
+      save(true);
+      renderProgress();
+    }
+  });
+}
+
+/* ---------------- page jump ---------------- */
+function validateAndOpenPage(raw, errEl) {
+  const n = parseInt(String(raw).trim(), 10);
+  const ok = /^\d+$/.test(String(raw).trim()) && n >= 1 && n <= PAGE_COUNT;
+  if (!ok) {
+    if (errEl) {
+      errEl.textContent = 'Enter a page number between 1 and ' + PAGE_COUNT + '.';
+      errEl.hidden = false;
+    }
+    return false;
+  }
+  if (errEl) errEl.hidden = true;
+  closeSheets();
+  openPage(n, { selectFirst: true });
+  return true;
+}
+
+/* ---------------- PLAN ---------------- */
+function renderPlan() {
+  const pageInput = $('#planPage');
+  const verseSel = $('#planVerse');
+  const startKey = S.progress.planStartVerseId;
+  const startPage = startKey ? PAGE_OF_VERSE[startKey] : S.session.pageNumber;
+  pageInput.value = startPage || 1;
+
+  fillVerseSelect(verseSel, pageInput.value, startKey);
+}
+
+function fillVerseSelect(sel, page, selectedKey) {
+  const pg = PAGES[Math.max(1, Math.min(PAGE_COUNT, parseInt(page, 10) || 1)) - 1];
+  sel.innerHTML = '';
+  pg.v.forEach(v => {
+    if (isBasmalaVerse(v.k)) return;
+    const o = document.createElement('option');
+    o.value = v.k;
+    o.textContent = verseLabel(v.k);
+    if (v.k === selectedKey) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function savePlan() {
+  const page = parseInt($('#planPage').value, 10);
+  const key = $('#planVerse').value;
+  if (page >= 1 && page <= PAGE_COUNT && key) S.progress.planStartVerseId = key;
+  save(true);
+  showScreen('parentPanel');
+}
+function clampInt(v, lo, hi) { v = parseInt(v, 10); if (isNaN(v)) v = lo; return Math.max(lo, Math.min(hi, v)); }
+
+/* ---------------- PARENT PANEL ---------------- */
+function renderParentPanel() {
+  renderSourceInfo();
+  applyMascotVisibility();
+  renderPanelSummary();
+}
+
+function renderPanelSummary() {
+  const box = document.getElementById('panelSummary');
+  if (!box) return;
+  const bm = S.progress.bookmark;
+  const totalRead = Object.keys(S.progress.pagesRead || {}).length;
+  const confirmed = confirmedCount();
+  const donePages = completedPageCount();
+  const pct = progressPercent();
+
+  box.innerHTML =
+    '<div class="psum-row">' +
+      '<div class="psum-k">Where you left off</div>' +
+      '<div class="psum-v">' + (bm ? ('Page ' + bm.page + (bm.surah ? ' · ' + esc(bm.surah) + (bm.verse ? ' · ' + bm.verse + '. verse' : '') : '')) : 'Not started yet') + '</div>' +
+    '</div>' +
+    '<div class="psum-stats">' +
+      '<div class="psum-stat"><b>' + totalRead + '</b><span>pages opened</span></div>' +
+      '<div class="psum-stat"><b>' + confirmed + '</b><span>verses confirmed</span></div>' +
+      '<div class="psum-stat"><b>' + donePages + '</b><span>pages completed</span></div>' +
+      '<div class="psum-stat"><b>' + formatPercent(pct) + '</b><span>progress</span></div>' +
+    '</div>';
+}
+
+/* ---------------- PROGRESS ---------------- */
+const SURAH_TOTALS = (function () {
+  const t = {};
+  VERSE_ORDER.forEach(k => {
+    const n = parseInt(k.split(':')[0], 10);
+    t[n] = (t[n] || 0) + 1;
+  });
+  return t;
+})();
+
+function firstVerseKeyOfSurah(n) {
+  for (let i = 0; i < VERSE_ORDER.length; i++) {
+    if (parseInt(VERSE_ORDER[i].split(':')[0], 10) === n) return VERSE_ORDER[i];
+  }
+  return null;
+}
+
+function surahConfirmedCount(n) {
+  let c = 0;
+  for (let i = 0; i < VERSE_ORDER.length; i++) {
+    const k = VERSE_ORDER[i];
+    if (parseInt(k.split(':')[0], 10) !== n) continue;
+    if (isConfirmed(k)) c++;
+  }
+  return c;
+}
+
+function currentSurahNumber() {
+  const key = S.progress.lastSelectedVerseId || S.session.selectedVerseId;
+  if (key) return parseInt(key.split(':')[0], 10);
+  const bm = S.progress.bookmark;
+  if (bm && bm.surah) {
+    const f = SURAHS.find(s => s.name_tr === bm.surah);
+    if (f) return f.n;
+  }
+  return 0;
+}
+
+function renderHealthBar() {
+  const done = completedPageCount();
+  const verses = confirmedCount();
+  const pct = progressPercent();
+  const fill = $('#hpFill'), bar = $('#hpBar'), pctEl = $('#hpPct'), sub = $('#hpSub');
+  if (!fill) return;
+  fill.style.width = pct + '%';
+  if (bar) bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+  if (pctEl) pctEl.textContent = formatPercent(pct);
+  if (sub) sub.textContent = verses + ' of ' + TOTAL_VERSES + ' verses · ' + done + ' of ' + PAGE_COUNT + ' pages completed';
+}
+
+function renderSurahList() {
+  const box = $('#surahList');
+  if (!box) return;
+  const cur = currentSurahNumber();
+  let html = '';
+  SURAHS.forEach(s => {
+    const total = SURAH_TOTALS[s.n] || s.ayahs;
+    const c = surahConfirmedCount(s.n);
+    let st = 'todo';
+    if (c === total && total > 0) st = 'done';
+    else if (c > 0) st = 'part';
+    if (s.n === cur && st !== 'done') st = 'cur';
+    const label = st === 'done' ? 'Memorized' : (st === 'part' || st === 'cur') ? 'In progress' : 'Not started';
+    html += '<button class="srow s-' + st + '" data-surah="' + s.n + '" aria-label="' +
+      esc(s.name_tr) + ' — ' + label + ', ' + c + ' of ' + total + ' verses">' +
+      '<span class="snum">' + s.n + '</span>' +
+      '<span class="sname">' + esc(s.name_tr) + '</span>' +
+      '<span class="scount">' + c + '/' + total + '</span>' +
+      (st === 'cur' ? '<span class="scur">▸</span>' : '') +
+      '</button>';
+  });
+  box.innerHTML = html;
+  box.onclick = e => {
+    const b = e.target.closest('.srow');
+    if (!b) return;
+    const n = parseInt(b.dataset.surah, 10);
+    const firstVerse = firstVerseKeyOfSurah(n);
+    if (!firstVerse) return;
+    openPage(PAGE_OF_VERSE[firstVerse], { selectKey: firstVerse });
+  };
+}
+
+/* red-thread card on the Progress screen: where the bookmark sits right now */
+function renderBookmarkCard() {
+  const card = document.getElementById('bmCard');
+  if (!card) return;
+  const bm = S.progress.bookmark;
+  const title = document.getElementById('bmTitle');
+  const sub = document.getElementById('bmSub');
+  if (!bm || !bm.page) { card.hidden = true; return; }
+  const key = bm.verseKey || null;
+  const v = key ? verseInfo(key) : null;
+  const surahName = v ? v.surahName : (bm.surah || '');
+  const vnum = v ? displayVerseNumber(key, v.verseNumber) : bm.verse;
+  card.hidden = false;
+  if (title) title.textContent = (surahName || 'Quran') + (vnum ? ' · ' + vnum + '. verse' : '');
+  if (sub) sub.textContent = 'Page ' + bm.page + ' of ' + PAGE_COUNT + ' · tap to jump there';
+}
+
+function renderProgress() {
+  $('#statConfirmed').textContent = confirmedCount();
+  $('#statPages').textContent = completedPageCount();
+  renderHealthBar();
+  renderBookmarkCard();
+  renderSurahList();
+
+  const list = $('#progressList');
+  list.innerHTML = '';
+
+  if (!confirmedCount()) {
+    const e = document.createElement('div');
+    e.className = 'empty-state';
+    e.innerHTML = '<div class="empty-state-title">No confirmed verses yet</div>' +
+      '<div class="empty-state-body">Verses appear here once you use the Memorized button in the reader.</div>';
+    list.appendChild(e);
+    return;
+  }
+
+  // group by page
+  const byPage = {};
+  S.progress.confirmedVerseIds.forEach(k => {
+    if (isBasmalaVerse(k)) return;
+    if (!ALL_VERSE_KEYS.has(k)) return;          // never let a bogus key crash the list
+    if (byPage[PAGE_OF_VERSE[k]] && byPage[PAGE_OF_VERSE[k]].indexOf(k) !== -1) return;
+    const p = PAGE_OF_VERSE[k];
+    if (!p) return;
+    if (!byPage[p]) byPage[p] = [];
+    byPage[p].push(k);
+  });
+
+  Object.keys(byPage).map(Number).sort((a, b) => a - b).forEach(p => {
+    const keys = byPage[p].sort((a, b) => {
+      const av = verseInfo(a), bv = verseInfo(b);
+      if (!av || !bv) return 0;
+      return av.surahNumber - bv.surahNumber || av.verseNumber - bv.verseNumber;
+    });
+    const total = pageVerseTotal(p);
+
+    const head = document.createElement('div');
+    head.className = 'prow';
+    head.innerHTML = '<span class="prn">Page ' + p + '</span>' +
+      '<span class="prc">' + keys.length + ' / ' + total + ' verses</span>' +
+      (keys.length === total ? '<span class="prbadge">✓ done</span>' : '');
+    head.onclick = () => openPage(p, { selectFirst: true });
+    list.appendChild(head);
+
+    keys.forEach(k => {
+      const v = verseInfo(k);
+      if (!v) return;
+      const row = document.createElement('div');
+      row.className = 'prow';
+      row.style.marginLeft = '14px';
+      row.innerHTML = '<span class="prn">' + esc(verseLabel(k)) + '</span>' +
+        '<span class="prc">p.' + p + '</span>';
+      const openBtn = document.createElement('button');
+      openBtn.className = 'btn btn-ghost';
+      openBtn.style.cssText = 'min-height:34px;padding:6px 12px;font-size:13px;border-radius:10px';
+      openBtn.textContent = 'Open verse';
+      openBtn.onclick = (ev) => { ev.stopPropagation(); openPage(p, { selectKey: k }); };
+      const rmBtn = document.createElement('button');
+      rmBtn.className = 'btn btn-ghost';
+      rmBtn.style.cssText = 'min-height:34px;padding:6px 12px;font-size:13px;border-radius:10px;color:#A32D32';
+      rmBtn.textContent = 'Remove';
+      rmBtn.onclick = (ev) => { ev.stopPropagation(); requestRemoveConfirmation(k); };
+      row.appendChild(openBtn);
+      row.appendChild(rmBtn);
+      list.appendChild(row);
+    });
+  });
+}
+
+/* ---------------- SETTINGS ---------------- */
+function renderSettings() {
+  $$('[data-setting]').forEach(el => {
+    const key = el.dataset.setting;
+    if (el.type === 'checkbox') el.checked = !!S.settings[key];
+  });
+  const rs = $('#setReciter');
+  if (rs) {
+    rs.innerHTML = RECITERS.map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('');
+    rs.value = S.selectedReciterId;
+  }
+  renderSourceInfo();
+}
+
+function renderSourceInfo() {
+  const ul = $('#sourceInfo');
+  if (!ul) return;
+  ul.innerHTML =
+    '<li>Mushaf: Madinah layout — page 1 = Fâtiha + Bakara 1-5 (603 pages shown; Tanzil Uthmani, CC BY 3.0)</li>' +
+    '<li>Translation: Diyanet (Turkey)</li>' +
+    '<li>Reciter: ' + esc((RECITERS.find(r => r.id === S.selectedReciterId) || RECITERS[0]).name) + '</li>' +
+    '<li>Font: Amiri Quran (OFL)</li>';
+}
+
+/* ---------------- actions ---------------- */
+function handleAction(act, el, ev) {
+  switch (act) {
+    case 'openParentPanel': showScreen('parentPanel'); break;
+    case 'returnHome': stopPlaybackIfNeeded(); showScreen('home'); break;
+    case 'returnToReader': showScreen('reader'); break;
+    case 'openNextUnconfirmedVerse': {
+      // rule: the red thread (bookmark) wins, then last selected, then the plan start
+      pickCat();
+      const bm = S.progress.bookmark;
+      let last = (bm && bm.verseKey) || S.progress.lastSelectedVerseId || S.session.selectedVerseId || firstUnconfirmedFromStart();
+      if (isBasmalaVerse(last)) last = firstUnconfirmedFromStart();
+      if (!last) { showScreen('home'); break; }
+      const p = PAGE_OF_VERSE[last];
+      if (!p) { showScreen('home'); break; }
+      openPage(p, { selectKey: last });
+      break;
+    }
+    case 'openReview': {
+      let first = S.progress.planStartVerseId;
+      if (!first || isBasmalaVerse(first)) first = VERSE_ORDER[0];
+      openPage(PAGE_OF_VERSE[first], { selectKey: first });
+      break;
+    }
+    case 'prevPage': {
+      const p = Math.max(1, S.session.pageNumber - 1);
+      if (p !== S.session.pageNumber) openPage(p, { selectFirst: true });
+      break;
+    }
+    case 'nextPage': {
+      const p = Math.min(PAGE_COUNT, S.session.pageNumber + 1);
+      if (p !== S.session.pageNumber) openPage(p, { selectFirst: true });
+      break;
+    }
+    case 'openPageJump':
+    case 'openPageWheel': {
+      const src = act === 'openPageWheel' ? (el.dataset.source || 'home') : 'reader';
+      openPageWheel(src, S.session.pageNumber);
+      break;
+    }
+    case 'confirmWheel': {
+      const p = wheelPage;
+      closeSheets();
+      openPage(p, { selectFirst: true });
+      break;
+    }
+    case 'wheelStep': {
+      stepWheel(parseInt(el.dataset.wheelStep, 10));
+      break;
+    }
+    case 'closeSheet': closeSheets(); break;
+    case 'validateAndOpenPage': {
+      const inp = $('#jumpInput');
+      if (inp) validateAndOpenPage(inp.value, $('#jumpError'));
+      break;
+    }
+    case 'startPlayback': startPlayback(); break;
+    case 'stopPlayback': stopPlayback(); break;
+    case 'toggleLoop': {
+      S.settings.loopPage = !S.settings.loopPage;
+      save(true);
+      updatePlayerUI();
+      toast(S.settings.loopPage ? 'Page loop on' : 'Page loop off');
+      break;
+    }
+    case 'confirmSelectedVerse': confirmSelectedVerse(); break;
+    case 'savePlan': savePlan(); break;
+    case 'openPlan': showScreen('plan'); break;
+    case 'openProgress': showScreen('progress'); break;
+    case 'openBookmark': {
+      const bm = S.progress.bookmark;
+      if (!bm || !bm.page) break;
+      if (bm.verseKey) openPage(bm.page, { selectKey: bm.verseKey });
+      else openPage(bm.page);
+      break;
+    }
+    case 'openSettings': showScreen('settings'); break;
+  }
+}
+
+function stopPlaybackIfNeeded() {
+  if (playbackActive || S.session.status === 'playing' || S.session.status === 'loading') {
+    playbackActive = false;
+    clearPlaybackTimers();
+    stopAudioOnly();
+    S.session.status = 'idle';
+    S.session.activeVerseId = null;
+    updatePlayerUI();
+    applyVerseStates();
+  }
+}
+
+/* ---------------- wiring ---------------- */
+document.addEventListener('click', e => {
+  const vs = e.target.closest('[data-v]');
+  if (vs && e.target.closest('#mushaf')) {
+    const key = vs.dataset.v;
+    // tapping the number circle: stop playback first if needed, then toggle
+    if (e.target.closest('.ayah')) {
+      if (playbackActive) { selectVerse(key); return; }
+      toggleVerseConfirmation(key);
+      return;
+    }
+    selectVerse(key);
+    return;
+  }
+
+  const actEl = e.target.closest('[data-action]');
+  if (actEl) {
+    handleAction(actEl.dataset.action, actEl, e);
+    return;
+  }
+});
+
+/* settings switches anywhere (settings screen + options sheet) */
+document.addEventListener('change', e => {
+  const sw = e.target.closest('[data-setting]');
+  if (sw && sw.type === 'checkbox') {
+    S.settings[sw.dataset.setting] = sw.checked;
+    save();
+    if (sw.dataset.setting === 'showMascot') applyMascotVisibility();
+    return;
+  }
+  const sel = e.target.closest('[data-setting-select]');
+  if (sel) {
+    if (sel.dataset.settingSelect === 'reciterId') S.selectedReciterId = sel.value;
+    save();
+    return;
+  }
+  // plan page -> refill verse list
+  if (e.target.id === 'planPage') {
+    fillVerseSelect($('#planVerse'), e.target.value, null);
+  }
+});
+
+/* dialog buttons */
+$('#dialogCancel').addEventListener('click', closeDialog);
+$('#dialogConfirm').addEventListener('click', () => {
+  const fn = dialogAction;
+  closeDialog();
+  if (fn) fn();
+});
+$('#dialogBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'dialogBackdrop') closeDialog();
+});
+$('#sheetBackdrop').addEventListener('click', closeSheets);
+
+/* page wheel: wheel + keyboard + drag */
+initWheel();
+
+window.addEventListener('resize', () => {
+  if (currentScreen === 'reader') fitPage(S.session.pageNumber);
+});
+
+/* the wrap also changes size without a window resize: the player grows when the
+   hint appears, the memorized star takes 60px. Watch the container itself. */
+if ('ResizeObserver' in window) {
+  let lastW = 0, lastH = 0;
+  const ro = new ResizeObserver(entries => {
+    const r = entries[0].contentRect;
+    if (currentScreen !== 'reader') { lastW = 0; return; }
+    if (Math.abs(r.width - lastW) < 1 && Math.abs(r.height - lastH) < 1) return;
+    lastW = r.width; lastH = r.height;
+    fitPage(S.session.pageNumber);
+  });
+  const wrapEl = document.querySelector('.mushaf-wrap');
+  if (wrapEl) ro.observe(wrapEl);
+}
+
+/* if the Arabic font lands after the first fit, measure again */
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    if (currentScreen === 'reader') fitPage(S.session.pageNumber);
+  });
+}
+
+/* screen lock behaviour: with the setting on, audio keeps playing and the
+   lock-screen controls drive it; with it off, locking the screen stops playback. */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (!S.settings.playWithScreenLocked && playbackActive) stopPlayback();
+  } else if (playbackActive) {
+    requestWakeLock();
+  }
+});
+
+/* ---------------- boot ---------------- */
+function boot() {
+  pickCat();
+  initMediaSession();
+  // restore last page but do not autoplay
+  const p = Math.max(1, Math.min(PAGE_COUNT, S.session.pageNumber || 1));
+  S.session.pageNumber = p;
+  S.session.status = 'idle';
+  S.session.activeVerseId = null;
+
+  // keep current document language direction for UI
+  document.documentElement.dir = 'ltr';
+
+  showScreen('home');
+  applyMascotVisibility();
+
+  // service worker (works on HTTPS or localhost)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+boot();
+
+/* expose for tests */
+window.__app = {
+  state: () => S,
+  openPage,
+  selectVerse,
+  startPlayback,
+  stopPlayback,
+  confirmSelectedVerse,
+  validateAndOpenPage,
+  firstUnconfirmedFromStart,
+  completedPageCount,
+  verseInfo,
+  showScreen
+};
+
+})();

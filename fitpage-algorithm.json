@@ -1,0 +1,134 @@
+{
+  "name": "Quran Journey v2 — mushaf page fit algorithm (fitPage)",
+  "version": "2026-12-16 / app.js sw ky-v2-shell-v43",
+  "purpose": "Fit one Madinah-mushaf page (14–15 fixed lines of Arabic) into a phone-sized card. Font size is maximised, then leftover vertical space is given to line-height. The text, word order and line breaks are never modified.",
+  "hard_constraint": "The Quran text is immutable. No re-splitting of lines, no word re-ordering, no word-spacing / justification, no text-align hacks, no font substitution. Only CSS custom properties --ar-size (font-size px) and --ar-lh (line-height multiplier) may change.",
+  "dom": {
+    "container": ".mushaf-wrap  — flex:1 1 0; min-height:130px; overflow-y:auto; padding:2px 0 6px",
+    "card": "#mushaf.mushaf — flex column; gap:2px; padding:12px 12px 14px; border:1px solid; border-radius:18px; direction:rtl",
+    "line": ".mline — display:block; white-space:nowrap; overflow:hidden; text-align:right; padding:1px 3px; font-size:var(--ar-size); line-height:var(--ar-lh)",
+    "header_lines": ".mline.hdr-line — surah name box / basmala, excluded from width measurement and from bodyLines()",
+    "font": "AmiriQuran (woff2, @font-face, font-display:swap)"
+  },
+  "inputs": {
+    "wrap.clientHeight": "available vertical px inside .mushaf-wrap",
+    "el.scrollHeight": "current rendered height of the card content",
+    "line.clientWidth": "available width of a .mline (card inner width)",
+    "line.scrollWidth": "natural (unwrapped) width of that line's content",
+    "bodyLines()": "all .mline that are NOT .hdr-line, have children and contain a .vseg"
+  },
+  "constants": {
+    "SIZE_START_PX": 34,
+    "SIZE_MIN_PX": 10,
+    "SIZE_STEP_PX": 0.5,
+    "SIZE_GUARD_ITERATIONS": 90,
+    "LH_MIN": 1.72,
+    "LH_MAX": 3.2,
+    "LH_STEP": 0.05,
+    "LH_GUARD_ITERATIONS": 60,
+    "OVERFLOW_TOLERANCE_PX": 1,
+    "HEIGHT_TOLERANCE_PX": 1
+  },
+  "state": {
+    "size": "font-size in px applied via el.style.setProperty('--ar-size', size+'px')",
+    "lh": "unitless line-height applied via el.style.setProperty('--ar-lh', lh)",
+    "reset()": "clears wordSpacing on .mline and marginInlineStart on every .vseg > span (leftover guards; the justify step no longer exists)"
+  },
+  "measure": {
+    "overflow()": "max over bodyLines() of (line.scrollWidth - line.clientWidth); >1 means the widest line is clipped",
+    "tooTall()": "el.scrollHeight > wrap.clientHeight + 1"
+  },
+  "algorithm": [
+    {
+      "step": 0,
+      "id": "init",
+      "action": "size = 34; lh = 1.72; apply both; reset()",
+      "why": "Start from the largest size and the tightest allowed line-height so the search is monotone downward."
+    },
+    {
+      "step": 1,
+      "id": "max_font_size",
+      "loop": "while (overflow() > 1 OR tooTall()) AND size > 10 AND guard < 90: size -= 0.5; apply size",
+      "note": "Both axes are hard limits here. Line-height stays fixed at LH_MIN during the whole search, so the result is the LARGEST font that still fits at the tightest spacing.",
+      "exit": "first size (descending) where every body line fits horizontally AND the card is not taller than the wrap"
+    },
+    {
+      "step": 2,
+      "id": "distribute_leftover_to_line_height",
+      "loop": "while lh < 3.2 AND guard < 60: prev = lh; lh += 0.05; apply lh; if tooTall() { lh = prev; apply lh; break }",
+      "note": "Any vertical room left after step 1 becomes air between the lines instead of an empty bottom half. Only --ar-lh changes.",
+      "exit": "lh where adding another 0.05 would overflow, or LH_MAX"
+    },
+    {
+      "step": 3,
+      "id": "finish",
+      "action": "el.dataset.fit = size.toFixed(1) + 'px/' + lh.toFixed(2)",
+      "note": "debug stamp only"
+    }
+  ],
+  "invariants_checked": {
+    "line_count_matches_data": "every rendered page has exactly pages[i].l.length .mline elements (604/604 pages)",
+    "horizontal_clip": "0 lines with scrollWidth > clientWidth + 1",
+    "vertical_clip": "0 lines with scrollHeight > clientHeight + 1 (diacritics never cut)",
+    "page_overflow": "0 pages needing vertical scroll (el.scrollHeight <= wrap.clientHeight + 1)",
+    "no_word_spacing": "no marginInlineStart / wordSpacing applied to any token"
+  },
+  "observed_output_distribution": {
+    "viewport_for_measurement": "392x853 CSS px, device pixel ratio 2–3, mobile emulation",
+    "font_size_histogram_px": {
+      "13": 1,
+      "13.5": 2,
+      "14": 2,
+      "14.5": 31,
+      "15": 26,
+      "15.5": 48,
+      "16": 104,
+      "16.5": 87,
+      "17": 111,
+      "17.5": 184,
+      "18": 4,
+      "18.5": 2,
+      "20": 1,
+      "23.5": 1
+    },
+    "line_height_histogram": {
+      "1.72": 206,
+      "1.77": 88,
+      "1.82": 87,
+      "1.87": 102,
+      "1.92": 52,
+      "1.97": 8,
+      "2.02": 21,
+      "2.07": 30,
+      "2.17-2.32": 7
+    },
+    "fill_examples": [
+      { "page": 13, "lines": 15, "size": "17.5px", "lh": 1.72, "card_h": 531, "wrap_h": 540, "fill": "98%" },
+      { "page": 7, "lines": 15, "size": "17.5px", "lh": 1.72, "card_h": 542, "wrap_h": 540, "fill": "100%" },
+      { "page": 604, "lines": 15, "size": "16.5px", "lh": 1.72, "card_h": 541, "wrap_h": 540, "fill": "100%" },
+      { "page": 1, "lines": 8, "size": "29.5px", "lh": 2.02, "fill": "100%" },
+      { "page": 2, "lines": 8, "size": "26.5px", "lh": 2.22, "fill": "100%" }
+    ],
+    "pages_13_15_line_mix": {
+      "15_lines": 581,
+      "14_lines": 21,
+      "8_lines": 2
+    }
+  },
+  "known_weaknesses_to_review": [
+    "Step 1 measures overflow via el.scrollHeight of the whole card, but the card's own padding (12 top + 14 bottom) and the wrap's padding (2 top + 6 bottom) are inside the comparison — a few px are effectively lost and never reclaimed.",
+    "Because fitPage is called after each DOM render and on resize, the page can be re-fitted several times; there is no caching of the chosen size per page+viewport, so rotating the phone or changing the browser UI height recomputes everything.",
+    "Step 1 shrinks in 0.5px steps from 34px with a hard 90-iteration cap (covers 34→10 in 48 steps, so the cap is safe) but never tries to grow back after step 2: if the wrap gets taller (URL bar hides), the only recovery is the resize listener -> full re-fit.",
+    "Line height up to 3.2 means some pages with very few lines (page 1/2 at 8 lines) get very loose leading, which may look different from a real mushaf page.",
+    "Width fit uses scrollWidth of the whole line, which includes the verse-number badge (.ayah) and its inline margins; a single wide badge can force the whole page smaller than the text alone would need.",
+    "overflow() and tooTall() are read inside loops -> forced synchronous layout (layout thrash) on every 0.5px / 0.05 step. On slow phones this can be tens of milliseconds per page open.",
+    "Font loading: if fitPage runs before the AmiriQuran woff2 is applied, measurements use the fallback serif and the chosen size can be wrong until the next resize/render; font-display:swap is in use.",
+    "No minimum gap guard for stacked diacritics: LH_MIN 1.72 is a fixed empirical constant, not derived from the font's ascent/descent."
+  ],
+  "questions_for_reviewer": [
+    "Is the 'max font at tightest leading, then give leftover to leading' order correct for a fixed-line-count mushaf page, or should the two be solved together (e.g. maximise font size subject to lh >= LH_MIN)?",
+    "Should LH be allowed to go above 3.2 on 8-line pages (page 1/2), or should there be a cap tied to the page's line count?",
+    "Is measuring with scrollHeight the right proxy for 'fits', given padding and gap:2px are inside the number?",
+    "Would a binary search over font size (with a single lh solve) be more robust and cheaper than the linear 0.5px walk?"
+  ]
+}

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF7EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>My Quran Journey</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="screen-home" class="screen active" data-screen="home">
+  <header class="topbar">
+    <h1 class="topbar-title">My Quran Journey</h1>
+    <button class="icon-btn" data-action="openParentPanel" aria-label="Parent Panel">⚙</button>
+  </header>
+
+  <div class="hero">
+    <div class="hero-title">Tonight</div>
+    <div class="mascot" id="homeMascot" aria-hidden="true"></div>
+  </div>
+
+  <section class="card resume-card" id="resumeCard">
+    <div class="card-kicker">Where you left off</div>
+    <div class="resume-fields" id="resumeFields"></div>
+    <button class="btn btn-primary" data-action="openNextUnconfirmedVerse">
+      <span>Continue memorizing</span><span aria-hidden="true">→</span>
+    </button>
+  </section>
+
+  <section class="card page-shortcut">
+    <div class="card-kicker">Go to page</div>
+    <button class="picker-btn" id="homePageBtn" data-action="openPageWheel" data-source="home" aria-label="Choose page">
+      <span id="homePageLabel">Page 1</span>
+      <span class="picker-caret" aria-hidden="true">▾</span>
+    </button>
+  </section>
+
+  <div class="caption" id="homeCaption" hidden></div>
+</section>
+
+<!-- ============ READER ============ -->
+<section id="screen-reader" class="screen" data-screen="reader">
+  <header class="topbar reader-bar">
+    <button class="icon-btn" data-action="returnHome" aria-label="Home">‹</button>
+    <button class="page-pill" data-action="openPageJump" id="readerPagePill">Page —</button>
+    <button class="icon-btn" data-action="openProgress" aria-label="Progress"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V11"/><path d="M12 19V5"/><path d="M19 19v-6"/></svg></button>
+  </header>
+
+  <div class="page-heading" id="readerHeading">—</div>
+
+  <div class="page-stage">
+    <div class="mushaf-wrap">
+      <div class="mushaf" id="mushaf" dir="rtl"></div>
+    </div>
+    <div class="page-star" id="pageStar" hidden role="img" aria-label="All verses on this page are memorized">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 6l12.6 26.3 28.9 3.9-21 20.3 5.1 28.8L50 71.5 24.4 85.3l5.1-28.8-21-20.3 28.9-3.9z"
+              fill="#1E8E5A" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <span class="page-star-num" id="pageStarNum">0</span>
+    </div>
+    <div class="page-ribbon" id="pageRibbon" hidden aria-hidden="true"></div>
+
+    <div class="focus-card" id="focusCard" hidden role="group" aria-label="Reciting">
+      <div class="focus-label" id="focusLabel"></div>
+      <div class="focus-text" id="focusText" dir="rtl"><span class="focus-ar" id="focusAr"></span></div>
+    </div>
+  </div>
+
+  <div class="pagenav">
+    <button class="pnav-btn" data-action="prevPage" aria-label="Previous page">‹</button>
+    <div class="pnav-mid" id="pnavMid">—</div>
+    <button class="pnav-btn" data-action="nextPage" aria-label="Next page">›</button>
+  </div>
+
+  <footer class="player" id="player">
+    <div class="player-status" id="playerStatus">Ready to listen</div>
+    <div class="player-controls">
+      <button class="pbtn pbtn-loop" id="btnLoop" data-action="toggleLoop" aria-label="Loop page" aria-pressed="false">↻</button>
+      <button class="pbtn pbtn-play" id="btnPlay" data-action="startPlayback" aria-label="Play">▶</button>
+      <button class="pbtn pbtn-stop" id="btnStop" data-action="stopPlayback" aria-label="Stop">■</button>
+      <button class="pbtn pbtn-confirm" id="btnConfirm" data-action="confirmSelectedVerse" aria-label="Memorized">✓</button>
+    </div>
+    <div class="player-hint" id="playerHint"></div>
+  </footer>
+</section>
+
+<!-- ============ SESSION SUMMARY ============ -->
+<section id="screen-summary" class="screen" data-screen="sessionSummary">
+  <div class="summary-wrap">
+    <div class="mascot" id="summaryMascot" aria-hidden="true"></div>
+    <h2 class="summary-title">Let's stop here for tonight</h2>
+    <p class="summary-body">Next time you can continue from the verse you last picked.</p>
+    <div class="summary-actions">
+      <button class="btn btn-primary" data-action="returnHome">Back to home</button>
+      <button class="btn btn-secondary" data-action="returnToReader">Back to reading</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARENT PANEL ============ -->
+<section id="screen-parent" class="screen" data-screen="parentPanel">
+  <header class="topbar">
+    <button class="icon-btn" data-action="returnHome" aria-label="Back">‹</button>
+    <h1 class="topbar-title">Parent Panel</h1>
+    <span class="topbar-spacer"></span>
+  </header>
+  <div class="panel-summary" id="panelSummary"></div>
+  <div class="panel-list">
+    <button class="panel-item" data-action="openPlan">
+      <span class="panel-item-title">Memorization plan</span>
+      <span class="panel-item-desc">Set the starting point and listening order.</span>
+    </button>
+    <button class="panel-item" data-action="openProgress">
+      <span class="panel-item-title">Progress</span>
+      <span class="panel-item-desc">See confirmed verses and completed pages.</span>
+    </button>
+    <button class="panel-item" data-action="openSettings">
+      <span class="panel-item-title">Settings</span>
+      <span class="panel-item-desc">Audio, mascot and screen options.</span>
+    </button>
+  </div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section id="screen-plan" class="screen" data-screen="plan">
+  <header class="topbar">
+    <button class="icon-btn" data-action="openParentPanel" aria-label="Back">‹</button>
+    <h1 class="topbar-title">Memorization plan</h1>
+    <span class="topbar-spacer"></span>
+  </header>
+  <div class="form">
+    <div class="field">
+      <label class="field-label">Starting page and verse</label>
+      <div class="picker-row">
+        <input id="planPage" class="input" type="number" inputmode="numeric" min="1" max="603" placeholder="Page">
+        <select id="planVerse" class="input" aria-label="Verse"></select>
+      </div>
+    </div>
+
+    <p class="helper">Changing the starting point does not erase your existing confirmations.</p>
+    <button class="btn btn-primary" data-action="savePlan">Save</button>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section id="screen-progress" class="screen" data-screen="progress">
+  <header class="topbar">
+    <button class="icon-btn" data-action="openParentPanel" aria-label="Back">‹</button>
+    <h1 class="topbar-title">Memorization progress</h1>
+    <span class="topbar-spacer"></span>
+  </header>
+  <div class="hp-card">
+    <div class="hp-top">
+      <span class="hp-label">Memorized</span>
+      <span class="hp-pct" id="hpPct">0%</span>
+    </div>
+    <div class="hp-bar" id="hpBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Memorization progress">
+      <div class="hp-fill" id="hpFill"></div>
+    </div>
+    <div class="hp-sub" id="hpSub">0 of 603 pages completed</div>
+  </div>
+  <div class="progress-summary">
+    <div class="pstat"><div class="pstat-n" id="statConfirmed">0</div><div class="pstat-l">Confirmed verses</div></div>
+    <div class="pstat"><div class="pstat-n" id="statPages">0</div><div class="pstat-l">Completed pages</div></div>
+  </div>
+  <section class="bm-card" id="bmCard" hidden>
+    <button class="bm-btn" id="bmBtn" data-action="openBookmark">
+      <span class="bm-mark" aria-hidden="true"></span>
+      <span class="bm-text">
+        <span class="bm-kicker">Red thread · where you left off</span>
+        <span class="bm-title" id="bmTitle">—</span>
+        <span class="bm-sub" id="bmSub">—</span>
+      </span>
+      <span class="bm-go" aria-hidden="true">→</span>
+    </button>
+  </section>
+  <div class="surah-legend">
+    <span class="lg lg-done"><i></i>Memorized</span>
+    <span class="lg lg-cur"><i></i>In progress</span>
+    <span class="lg lg-todo"><i></i>Not started</span>
+  </div>
+  <div class="surah-list" id="surahList"></div>
+  <div class="progress-list" id="progressList"></div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="screen-settings" class="screen" data-screen="settings">
+  <header class="topbar">
+    <button class="icon-btn" data-action="openParentPanel" aria-label="Back">‹</button>
+    <h1 class="topbar-title">Settings</h1>
+    <span class="topbar-spacer"></span>
+  </header>
+  <div class="form">
+    <label class="switch-row">
+      <span>Show cat mascot</span>
+      <input type="checkbox" data-setting="showMascot">
+    </label>
+    <label class="switch-row">
+      <span>Keep listening with screen locked</span>
+      <input type="checkbox" data-setting="playWithScreenLocked">
+    </label>
+
+    <div class="field">
+      <label class="field-label" for="setReciter">Reciter</label>
+      <select id="setReciter" class="input" data-setting-select="reciterId"></select>
+    </div>
+
+    <div class="info-box">
+      <div class="field-label">Mushaf and source information</div>
+      <ul class="info-list" id="sourceInfo"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHEETS ============ -->
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+<div class="sheet" id="sheet-pageJump" hidden role="dialog" aria-label="Select page">
+  <div class="sheet-grab"></div>
+  <h2 class="sheet-title">Select page</h2>
+  <div class="wheel-wrap">
+    <div class="wheel-band" aria-hidden="true"></div>
+    <div class="wheel" id="pageWheel" tabindex="0" role="listbox" aria-label="Page number wheel"></div>
+  </div>
+  <div class="wheel-steps">
+    <button class="wheel-step" data-action="wheelStep" data-wheel-step="-10" aria-label="Back 10 pages">−10</button>
+    <button class="wheel-step" data-action="wheelStep" data-wheel-step="-1" aria-label="Back 1 page">−1</button>
+    <button class="wheel-step" data-action="wheelStep" data-wheel-step="1" aria-label="Forward 1 page">+1</button>
+    <button class="wheel-step" data-action="wheelStep" data-wheel-step="10" aria-label="Forward 10 pages">+10</button>
+  </div>
+  <div class="wheel-hint" id="wheelHint">Page 1 of 603</div>
+  <div class="sheet-actions">
+    <button class="btn btn-secondary" data-action="closeSheet">Cancel</button>
+    <button class="btn btn-primary" data-action="confirmWheel">Go</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden>
+  <span id="toastText"></span>
+  <button id="toastAction" class="toast-action" hidden></button>
+</div>
+
+<div class="dialog-backdrop" id="dialogBackdrop" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true">
+    <h3 class="dialog-title" id="dialogTitle"></h3>
+    <p class="dialog-body" id="dialogBody"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-secondary" id="dialogCancel"></button>
+      <button class="btn btn-danger" id="dialogConfirm"></button>
+    </div>
+  </div>
+</div>
+
+<script src="quran-data.js"></script>
+<script src="cats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
