@@ -759,6 +759,16 @@ function paintWheelActive(p) {
   if (el) el.classList.add('is-active');
 }
 
+
+/* wheel hint: page number + the surah(s) on that page, updated live while rolling */
+function wheelHint(p) {
+  const h = $('#wheelHint');
+  if (!h) return;
+  const ss = pageSurahs(p);
+  h.innerHTML = esc(tf('pageOf', { p: p, t: PAGE_COUNT })) +
+    (ss.length ? '<span class="wh-surah">' + esc(ss.map(s => s.name_tr).join(' · ')) + '</span>' : '');
+}
+
 function buildWheel() {
   const w = $('#pageWheel');
   if (!w || wheelBuilt) return;
@@ -771,8 +781,7 @@ function buildWheel() {
     if (wheelProgrammatic) return;
     const p = wheelValue();
     wheelPage = p;
-    const h = $('#wheelHint');
-    if (h) h.textContent = tf('pageOf', { p: p, t: PAGE_COUNT });
+    wheelHint(p);
     paintWheelActive(p);
   }, { passive: true });
   w.addEventListener('click', e => {
@@ -798,8 +807,7 @@ function setWheelValue(p) {
     clearTimeout(wheelProgTimer);
     wheelProgTimer = setTimeout(() => { wheelProgrammatic = false; }, 90);
   }
-  const h = $('#wheelHint');
-  if (h) h.textContent = tf('pageOf', { p: p, t: PAGE_COUNT });
+  wheelHint(p);
   paintWheelActive(p);
 }
 let wheelProgTimer = null;

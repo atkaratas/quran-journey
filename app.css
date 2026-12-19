@@ -546,14 +546,8 @@ select.input{padding-right:34px}
 .wheel-item.is-active{
   color:var(--primary);font-size:26px;font-weight:700;
 }
-.wheel-steps{display:flex;gap:8px;margin-top:2px}
-.wheel-step{
-  flex:1;min-height:40px;border:1px solid var(--border);border-radius:11px;
-  background:var(--background);color:var(--text);font-family:inherit;
-  font-size:14px;font-weight:600;cursor:pointer;
-}
-.wheel-step:active{background:#F2EAE0}
-.wheel-hint{text-align:center;font-size:13px;color:var(--muted);margin-top:4px}
+.wheel-hint{text-align:center;font-size:14px;font-weight:600;color:var(--text);margin-top:8px;min-height:20px}
+.wheel-hint .wh-surah{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
 
 .page-star-num{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
