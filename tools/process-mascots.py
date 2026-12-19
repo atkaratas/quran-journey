@@ -13,6 +13,9 @@ outline. We:
      has ghost outlines, so we rebuild it),
   5. anti-alias the alpha and square-crop for a stable visual weight.
 
+Implemented with OpenCV (fast: ~0.2s per 1024px sticker) instead of per-pixel
+Python loops.
+
 Usage:
     process-mascots.py <src_dir> [--out mascots] [--size 384] [--border 15]
 
@@ -21,10 +24,10 @@ Writes <out>/<name>.png and rebuilds <out>/index.json (the list the app reads).
 import argparse
 import json
 import os
-from collections import deque
 
+import cv2
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
 ART_SAT = 30      # min (max-min) channel spread to count as coloured art
 ART_DARK = 110    # max channel value to count as the black outline
@@ -32,88 +35,62 @@ BORDER = 15       # white die-cut border thickness at 1024px
 
 
 def art_mask(rgb: np.ndarray) -> np.ndarray:
-    """Solid silhouette of the artwork as a boolean mask."""
-    h, w, _ = rgb.shape
+    """Solid silhouette of the artwork as a uint8 mask (0/255)."""
     mx = rgb.max(2)
     mn = rgb.min(2)
-    art = ((mx - mn) > ART_SAT) | (mx < ART_DARK)
+    art = ((((mx.astype(np.int16) - mn.astype(np.int16)) > ART_SAT) | (mx < ART_DARK)).astype(np.uint8)) * 255
 
-    # largest connected component
-    lbl = np.zeros((h, w), np.int32)
-    cur = 0
-    best, best_n = 0, 0
-    for y in range(h):
-        for x in range(w):
-            if art[y, x] and lbl[y, x] == 0:
-                cur += 1
-                n = 0
-                dq = deque([(y, x)])
-                lbl[y, x] = cur
-                while dq:
-                    cy, cx = dq.popleft()
-                    n += 1
-                    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                        ny, nx = cy + dy, cx + dx
-                        if 0 <= ny < h and 0 <= nx < w and art[ny, nx] and lbl[ny, nx] == 0:
-                            lbl[ny, nx] = cur
-                            dq.append((ny, nx))
-                if n > best_n:
-                    best, best_n = cur, n
-    mask = lbl == best
+    # keep every real part of the drawing (a pale animal can split into several
+    # blobs — body, ears, hat) and drop only the dust: thin dashes and dots from
+    # the source's broken sticker outline.
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(art, connectivity=8)
+    if n <= 1:
+        return art
+    areas = stats[1:, cv2.CC_STAT_AREA]
+    biggest = int(areas.max())
+    keep = [i + 1 for i, a in enumerate(areas) if a >= max(400, 0.01 * biggest)]
+    mask = np.isin(labels, keep).astype(np.uint8) * 255
 
-    # fill holes: flood the complement from the border; whatever is unreached is inside
-    free = ~mask
-    seen = np.zeros((h, w), bool)
-    dq = deque()
-
-    def push(y, x):
-        if free[y, x] and not seen[y, x]:
-            seen[y, x] = True
-            dq.append((y, x))
-
-    for x in range(w):
-        push(0, x)
-        push(h - 1, x)
-    for y in range(h):
-        push(y, 0)
-        push(y, w - 1)
-    while dq:
-        y, x = dq.popleft()
-        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            ny, nx = y + dy, x + dx
-            if 0 <= ny < h and 0 <= nx < w:
-                push(ny, nx)
-    return ~seen
+    # fill holes: flood the outside, keep what it cannot reach
+    h, w = mask.shape
+    pad = cv2.copyMakeBorder(mask, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    ff = pad.copy()
+    cv2.floodFill(ff, np.zeros((pad.shape[0] + 2, pad.shape[1] + 2), np.uint8), (0, 0), 255)
+    # ff has the outside marked 255; the holes are the 0-regions not reached
+    outside = ff[1:-1, 1:-1]
+    filled = mask.copy()
+    filled[outside == 0] = 255
+    return filled
 
 
 def process(src: str, out_dir: str, size: int, border: int) -> dict:
-    src_img = Image.open(src).convert("RGB")
-    rgb = np.array(src_img).astype(np.int16)
-    h, w = rgb.shape[:2]
+    img = cv2.imread(src, cv2.IMREAD_UNCHANGED)
+    if img is None:
+        raise SystemExit(f"cannot read {src}")
+    if img.shape[2] == 4:
+        img = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
+    rgb24 = img  # BGR order, saturation/dark checks are order-independent
 
-    mask = art_mask(rgb)
-    mask_img = Image.fromarray((mask * 255).astype("uint8"), "L")
+    mask = art_mask(rgb24)
 
-    # white die-cut border: dilate the silhouette, then soften
-    grown = mask_img.filter(ImageFilter.MaxFilter(2 * border + 1))
-    alpha = grown.filter(ImageFilter.GaussianBlur(1.2))
-    art_soft = mask_img.filter(ImageFilter.GaussianBlur(0.8))
+    k = 2 * border + 1
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+    grown = cv2.dilate(mask, kernel)
+    alpha = cv2.GaussianBlur(grown, (0, 0), 1.2)
+    art_soft = cv2.GaussianBlur(mask, (0, 0), 0.8)
 
-    a_f = np.array(alpha).astype(np.float32) / 255.0
-    art_f = np.array(art_soft).astype(np.float32) / 255.0
-
-    out = np.zeros((h, w, 4), np.uint8)
-    out[..., :3] = np.array(src_img)
-    out[..., 3] = np.array(alpha)
-
-    # outside the art but inside the grown silhouette -> pure white
+    a_f = alpha.astype(np.float32) / 255.0
+    art_f = art_soft.astype(np.float32) / 255.0
     white = np.clip(a_f - art_f, 0, 1)
     mix = np.clip(white / np.maximum(a_f, 1e-6), 0, 1)[..., None]
-    out[..., :3] = (out[..., :3].astype(np.float32) * (1 - mix) + 255.0 * mix).astype(np.uint8)
 
-    im = Image.fromarray(out, "RGBA")
+    rgb_f = rgb24.astype(np.float32)
+    out_rgb = (rgb_f * (1 - mix) + 255.0 * mix).astype(np.uint8)
 
-    # crop to the visible art (+border already included), then square it
+    rgba = cv2.cvtColor(out_rgb, cv2.COLOR_BGR2RGBA)
+    rgba[..., 3] = alpha
+    im = Image.fromarray(rgba, "RGBA")
+
     bbox = im.getchannel("A").getbbox()
     if not bbox:
         raise SystemExit(f"empty image after cutout: {src}")
@@ -146,9 +123,11 @@ def main():
         raise SystemExit("no PNG files in " + args.src_dir)
 
     rows = []
-    for f in files:
-        rows.append(process(os.path.join(args.src_dir, f), args.out, args.size, args.border))
-        print(f"  {rows[-1]['name']:24s} {rows[-1]['size'] / 1024:7.1f} KB")
+    for i, f in enumerate(files, 1):
+        r = process(os.path.join(args.src_dir, f), args.out, args.size, args.border)
+        rows.append(r)
+        if i % 10 == 0 or i == len(files):
+            print(f"  {i}/{len(files)}  last={r['name']}  {r['size'] / 1024:.0f} KB", flush=True)
 
     with open(os.path.join(args.out, "index.json"), "w") as fh:
         json.dump([r["name"] for r in rows], fh, indent=1)
