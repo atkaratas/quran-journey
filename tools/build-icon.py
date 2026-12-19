@@ -22,8 +22,16 @@ import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-# 36-point crescent outline, traced from the reference (centred on the 1024 canvas)
-ZOOM = 1.0    # Chief (2026-12-19): use the crescent exactly as in the reference, no zoom
+# 55-point crescent outline, traced from the reference at alpha 0.15 (see notes).
+# Chief (2026-12-19): use the crescent exactly as in the reference, no zoom.
+# Chief (2026-12-20): the tips and the back of the crescent must sit ON the tile edges
+#                      -> the traced polygon is fitted to the full 1024 canvas (FILL_EDGES).
+ZOOM = 1.0
+FILL_EDGES = True
+# Full-bleed (Chief 2026-12-20): horn tips + crescent back must sit ON the tile edge.
+# The traced outline is fitted to the canvas with EDGE_BLEED overshoot per side, so the
+# tips are actually clipped by the edge instead of dissolving into a 1px hairline.
+EDGE_BLEED = float(os.environ.get("ICON_BLEED", "0.06"))
 
 CRESCENT_PTS = """393.0,372.0 384.0,385.0 372.0,413.0 366.0,438.0 364.0,441.0 358.0,476.0 358.0,512.0 364.0,529.0 364.0,538.0 373.0,556.0 374.0,561.0 383.0,574.0 386.0,584.0 413.0,615.0 420.0,621.0 444.0,636.0 475.0,650.0 483.0,650.0 492.0,654.0 502.0,655.0 546.0,654.0 561.0,647.0 565.0,647.0 583.0,638.0 605.0,619.0 611.0,611.0 634.0,589.0 646.0,573.0 642.0,574.0 623.0,590.0 615.0,593.0 597.0,595.0 552.0,594.0 545.0,590.0 539.0,591.0 532.0,588.0 525.0,588.0 517.0,585.0 505.0,584.0 500.0,581.0 494.0,580.0 485.0,573.0 470.0,569.0 445.0,551.0 438.0,543.0 431.0,539.0 420.0,528.0 403.0,505.0 386.0,472.0 381.0,451.0 378.0,445.0 378.0,425.0 381.0,409.0 386.0,397.0 386.0,391.0"""
 
@@ -32,6 +40,32 @@ BG_BOT = "#021233"
 GOLD_LIGHT = "#F9E4BF"
 GOLD_MID = "#D7B07F"
 GOLD_DARK = "#A98456"
+
+
+def _fitted_points(raw):
+    """Fit the traced outline edge-to-edge on the 1024 canvas (full bleed).
+
+    top horn tip -> y=0, right horn tip -> x=1024, crescent back -> left/bottom edge,
+    each side overshooting by EDGE_BLEED*1024 so the cut is solid after downscaling.
+    Axes scale separately (3.56 vs 3.62, 1.8% apart) - invisible, and the price of
+    all four extremities meeting their edge.
+    """
+    P = np.array([[float(v) for v in p.split(",")] for p in raw.split()])
+    mn, mx = P.min(0), P.max(0)
+    over = 1024.0 * EDGE_BLEED
+    sx = (1024.0 + 2 * over) / (mx[0] - mn[0])
+    sy = (1024.0 + 2 * over) / (mx[1] - mn[1])
+    Q = np.column_stack([(P[:, 0] - mn[0]) * sx - over,
+                         (P[:, 1] - mn[1]) * sy - over])
+    return Q
+
+
+def _points_str():
+    src = CRESCENT_PTS
+    if FILL_EDGES:
+        Q = _fitted_points(src)
+        return " ".join(f"{x:.1f},{y:.1f}" for x, y in Q)
+    return src
 
 
 def crescent_svg(rx=0, scale=1.0, translate=(0.0, 0.0)):
@@ -70,7 +104,7 @@ def crescent_svg(rx=0, scale=1.0, translate=(0.0, 0.0)):
   </defs>
   <rect width="1024" height="1024"{corner} fill="url(#bg)"/>
   <rect width="1024" height="1024"{corner} fill="url(#glow)"/>
-  <polygon {tf} points="{CRESCENT_PTS}" fill="url(#gold)"/>
+  <polygon {tf} points="{_points_str()}" fill="url(#gold)"/>
 </svg>
 '''
 
@@ -124,7 +158,9 @@ def main():
         b = p.chromium.launch()
         pg = b.new_page(device_scale_factor=1)
         render1024(pg, base, "/tmp/ic_base.png")
-        render1024(pg, crescent_svg(), "/tmp/ic_mask.png")
+        # maskable needs the art inside the 80% safe zone -> same shape, 0.8 scale
+        # maskable: keep the art inside the 80% safe circle -> undo the bleed overshoot too
+        render1024(pg, crescent_svg(scale=0.8 / (1.0 + 2.0 * EDGE_BLEED)), "/tmp/ic_mask.png")
         render1024(pg, crescent_svg(rx=210), "/tmp/ic_fav.png", omit=True)
         b.close()
 
