@@ -1,6 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#155747"/>
-  <circle cx="255.0" cy="256.5" r="150.0" fill="#E9B14A"/>
-  <circle cx="320.0" cy="220.5" r="128.0" fill="#155747"/>
-  <polygon points="359.0,174.5 371.3,209.5 408.5,210.4 379.0,233.0 389.6,268.6 359.0,247.5 328.4,268.6 339.0,233.0 309.5,210.4 346.7,209.5" fill="#FBF7EF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00000C"/>
+      <stop offset="0.55" stop-color="#010D20"/>
+      <stop offset="1" stop-color="#021233"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="1.05" r="0.75">
+      <stop offset="0" stop-color="#0A2A55" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0A2A55" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#F9E4BF"/>
+      <stop offset="0.40" stop-color="#D7B07F"/>
+      <stop offset="0.62" stop-color="#A98456"/>
+      <stop offset="0.85" stop-color="#D7B07F"/>
+      <stop offset="1" stop-color="#F9E4BF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <polygon transform="translate(512 512) scale(1.920) translate(-512 -512)" points="408,363 396,380 382,410 368,459 364,490 366,501 366,513 372,543 376,547 378,557 382,567 386,570 386,575 390,579 392,587 396,588 404,596 406,604 440,634 444,634 448,640 456,642 460,646 474,651 478,651 482,655 494,656 508,660 522,659 538,661 562,658 568,653 580,650 588,645 592,645 598,637 606,633 608,630 616,622 630,604 632,602 638,593 652,577 660,565 646,577 628,586 604,587 600,585 592,586 588,584 564,582 560,579 542,578 540,576 528,574 524,571 510,569 496,561 492,561 488,558 474,554 458,540 444,532 440,526 428,515 426,509 412,494 408,481 398,469 396,460 396,453 392,448 392,444 388,438 392,407 396,395 396,388" fill="url(#gold)"/>
 </svg>
