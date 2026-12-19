@@ -58,7 +58,7 @@ body{
   min-height:52px;margin-bottom:8px;
 }
 .topbar-title{
-  flex:1;margin:0;font-size:22px;font-weight:700;letter-spacing:-.2px;
+  flex:1;min-width:0;margin:0;font-size:22px;font-weight:700;letter-spacing:-.2px;
   color:var(--text);text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
@@ -72,6 +72,11 @@ body{
   transition:background .15s,transform .1s;
 }
 .icon-btn:active{background:#F2EAE0;transform:scale(.95)}
+.icon-btn.lang-btn{
+  font-size:13px;font-weight:700;letter-spacing:.5px;color:var(--primary);width:auto;
+  min-width:44px;padding:0 10px;flex:0 0 auto;
+}
+
 
 .page-pill{
   flex:1;min-width:0;height:var(--touch);border:1px solid var(--border);

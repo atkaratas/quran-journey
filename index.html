@@ -14,26 +14,27 @@
 <!-- ============ HOME ============ -->
 <section id="screen-home" class="screen active" data-screen="home">
   <header class="topbar">
-    <h1 class="topbar-title">My Quran Journey</h1>
-    <button class="icon-btn" data-action="openParentPanel" aria-label="Parent Panel">⚙</button>
+    <h1 class="topbar-title" data-i18n="app.title">My Quran Journey</h1>
+    <button class="icon-btn lang-btn" id="langBtn" data-action="toggleLang" aria-label="Language">TR</button>
+    <button class="icon-btn" data-action="openParentPanel" data-i18n-aria="parent.title" aria-label="Parent Panel">⚙</button>
   </header>
 
   <div class="hero">
-    <div class="hero-title">Tonight</div>
+    <div class="hero-title" data-i18n="home.tonight">Tonight</div>
     <div class="mascot" id="homeMascot" aria-hidden="true"></div>
   </div>
 
   <section class="card resume-card" id="resumeCard">
-    <div class="card-kicker">Where you left off</div>
+    <div class="card-kicker" data-i18n="home.whereLeft">Where you left off</div>
     <div class="resume-fields" id="resumeFields"></div>
     <button class="btn btn-primary" data-action="openNextUnconfirmedVerse">
-      <span>Continue memorizing</span><span aria-hidden="true">→</span>
+      <span data-i18n="home.continue">Continue memorizing</span><span aria-hidden="true">→</span>
     </button>
   </section>
 
   <section class="card page-shortcut">
-    <div class="card-kicker">Go to page</div>
-    <button class="picker-btn" id="homePageBtn" data-action="openPageWheel" data-source="home" aria-label="Choose page">
+    <div class="card-kicker" data-i18n="home.goToPage">Go to page</div>
+    <button class="picker-btn" id="homePageBtn" data-action="openPageWheel" data-source="home" data-i18n-aria="home.choosePage" aria-label="Choose page">
       <span id="homePageLabel">Page 1</span>
       <span class="picker-caret" aria-hidden="true">▾</span>
     </button>
@@ -45,9 +46,9 @@
 <!-- ============ READER ============ -->
 <section id="screen-reader" class="screen" data-screen="reader">
   <header class="topbar reader-bar">
-    <button class="icon-btn" data-action="returnHome" aria-label="Home">‹</button>
+    <button class="icon-btn" data-action="returnHome" data-i18n-aria="reader.homeAria" aria-label="Home">‹</button>
     <button class="page-pill" data-action="openPageJump" id="readerPagePill">Page —</button>
-    <button class="icon-btn" data-action="openProgress" aria-label="Progress"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V11"/><path d="M12 19V5"/><path d="M19 19v-6"/></svg></button>
+    <button class="icon-btn" data-action="openProgress" data-i18n-aria="parent.progress" aria-label="Progress"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V11"/><path d="M12 19V5"/><path d="M19 19v-6"/></svg></button>
   </header>
 
   <div class="page-heading" id="readerHeading">—</div>
@@ -56,7 +57,7 @@
     <div class="mushaf-wrap">
       <div class="mushaf" id="mushaf" dir="rtl"></div>
     </div>
-    <div class="page-star" id="pageStar" hidden role="img" aria-label="All verses on this page are memorized">
+    <div class="page-star" id="pageStar" hidden role="img" data-i18n-aria="star.all" aria-label="All verses on this page are memorized">
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <path d="M50 6l12.6 26.3 28.9 3.9-21 20.3 5.1 28.8L50 71.5 24.4 85.3l5.1-28.8-21-20.3 28.9-3.9z"
               fill="#1E8E5A" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
@@ -72,18 +73,18 @@
   </div>
 
   <div class="pagenav">
-    <button class="pnav-btn" data-action="prevPage" aria-label="Previous page">‹</button>
+    <button class="pnav-btn" data-action="prevPage" data-i18n-aria="reader.prevAria" aria-label="Previous page">‹</button>
     <div class="pnav-mid" id="pnavMid">—</div>
-    <button class="pnav-btn" data-action="nextPage" aria-label="Next page">›</button>
+    <button class="pnav-btn" data-action="nextPage" data-i18n-aria="reader.nextAria" aria-label="Next page">›</button>
   </div>
 
   <footer class="player" id="player">
-    <div class="player-status" id="playerStatus">Ready to listen</div>
+    <div class="player-status" id="playerStatus" data-i18n="status.idle">Ready to listen</div>
     <div class="player-controls">
-      <button class="pbtn pbtn-loop" id="btnLoop" data-action="toggleLoop" aria-label="Loop page" aria-pressed="false">↻</button>
-      <button class="pbtn pbtn-play" id="btnPlay" data-action="startPlayback" aria-label="Play">▶</button>
-      <button class="pbtn pbtn-stop" id="btnStop" data-action="stopPlayback" aria-label="Stop">■</button>
-      <button class="pbtn pbtn-confirm" id="btnConfirm" data-action="confirmSelectedVerse" aria-label="Memorized">✓</button>
+      <button class="pbtn pbtn-loop" id="btnLoop" data-action="toggleLoop" data-i18n-aria="reader.loopAria" aria-label="Loop page" aria-pressed="false">↻</button>
+      <button class="pbtn pbtn-play" id="btnPlay" data-action="startPlayback" data-i18n-aria="reader.playAria" aria-label="Play">▶</button>
+      <button class="pbtn pbtn-stop" id="btnStop" data-action="stopPlayback" data-i18n-aria="reader.stopAria" aria-label="Stop">■</button>
+      <button class="pbtn pbtn-confirm" id="btnConfirm" data-action="confirmSelectedVerse" data-i18n-aria="reader.confirmAria" aria-label="Memorized">✓</button>
     </div>
     <div class="player-hint" id="playerHint"></div>
   </footer>
@@ -93,11 +94,11 @@
 <section id="screen-summary" class="screen" data-screen="sessionSummary">
   <div class="summary-wrap">
     <div class="mascot" id="summaryMascot" aria-hidden="true"></div>
-    <h2 class="summary-title">Let's stop here for tonight</h2>
-    <p class="summary-body">Next time you can continue from the verse you last picked.</p>
+    <h2 class="summary-title" data-i18n="summary.title">Let's stop here for tonight</h2>
+    <p class="summary-body" data-i18n="summary.body">Next time you can continue from the verse you last picked.</p>
     <div class="summary-actions">
-      <button class="btn btn-primary" data-action="returnHome">Back to home</button>
-      <button class="btn btn-secondary" data-action="returnToReader">Back to reading</button>
+      <button class="btn btn-primary" data-action="returnHome" data-i18n="summary.home">Back to home</button>
+      <button class="btn btn-secondary" data-action="returnToReader" data-i18n="summary.reading">Back to reading</button>
     </div>
   </div>
 </section>
@@ -106,22 +107,22 @@
 <section id="screen-parent" class="screen" data-screen="parentPanel">
   <header class="topbar">
     <button class="icon-btn" data-action="returnHome" aria-label="Back">‹</button>
-    <h1 class="topbar-title">Parent Panel</h1>
+    <h1 class="topbar-title" data-i18n="parent.title">Parent Panel</h1>
     <span class="topbar-spacer"></span>
   </header>
   <div class="panel-summary" id="panelSummary"></div>
   <div class="panel-list">
     <button class="panel-item" data-action="openPlan">
-      <span class="panel-item-title">Memorization plan</span>
-      <span class="panel-item-desc">Set the starting point and listening order.</span>
+      <span class="panel-item-title" data-i18n="parent.plan">Memorization plan</span>
+      <span class="panel-item-desc" data-i18n="parent.planDesc">Set the starting point and listening order.</span>
     </button>
     <button class="panel-item" data-action="openProgress">
-      <span class="panel-item-title">Progress</span>
-      <span class="panel-item-desc">See confirmed verses and completed pages.</span>
+      <span class="panel-item-title" data-i18n="parent.progress">Progress</span>
+      <span class="panel-item-desc" data-i18n="parent.progressDesc">See confirmed verses and completed pages.</span>
     </button>
     <button class="panel-item" data-action="openSettings">
-      <span class="panel-item-title">Settings</span>
-      <span class="panel-item-desc">Audio, mascot and screen options.</span>
+      <span class="panel-item-title" data-i18n="parent.settings">Settings</span>
+      <span class="panel-item-desc" data-i18n="parent.settingsDesc">Audio, mascot and screen options.</span>
     </button>
   </div>
 </section>
@@ -130,20 +131,20 @@
 <section id="screen-plan" class="screen" data-screen="plan">
   <header class="topbar">
     <button class="icon-btn" data-action="openParentPanel" aria-label="Back">‹</button>
-    <h1 class="topbar-title">Memorization plan</h1>
+    <h1 class="topbar-title" data-i18n="plan.title">Memorization plan</h1>
     <span class="topbar-spacer"></span>
   </header>
   <div class="form">
     <div class="field">
-      <label class="field-label">Starting page and verse</label>
+      <label class="field-label" data-i18n="plan.startLabel">Starting page and verse</label>
       <div class="picker-row">
-        <input id="planPage" class="input" type="number" inputmode="numeric" min="1" max="603" placeholder="Page">
-        <select id="planVerse" class="input" aria-label="Verse"></select>
+        <input id="planPage" class="input" type="number" inputmode="numeric" min="1" max="603" placeholder="Page" data-i18n-ph="plan.pagePlaceholder">
+        <select id="planVerse" class="input" data-i18n-aria="home.verse" aria-label="Verse"></select>
       </div>
     </div>
 
-    <p class="helper">Changing the starting point does not erase your existing confirmations.</p>
-    <button class="btn btn-primary" data-action="savePlan">Save</button>
+    <p class="helper" data-i18n="plan.helper">Changing the starting point does not erase your existing confirmations.</p>
+    <button class="btn btn-primary" data-action="savePlan" data-i18n="plan.save">Save</button>
   </div>
 </section>
 
@@ -151,28 +152,28 @@
 <section id="screen-progress" class="screen" data-screen="progress">
   <header class="topbar">
     <button class="icon-btn" data-action="openParentPanel" aria-label="Back">‹</button>
-    <h1 class="topbar-title">Memorization progress</h1>
+    <h1 class="topbar-title" data-i18n="progress.title">Memorization progress</h1>
     <span class="topbar-spacer"></span>
   </header>
   <div class="hp-card">
     <div class="hp-top">
-      <span class="hp-label">Memorized</span>
+      <span class="hp-label" data-i18n="progress.memorized">Memorized</span>
       <span class="hp-pct" id="hpPct">0%</span>
     </div>
     <div class="hp-bar" id="hpBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Memorization progress">
       <div class="hp-fill" id="hpFill"></div>
     </div>
-    <div class="hp-sub" id="hpSub">0 of 603 pages completed</div>
+    <div class="hp-sub" id="hpSub"></div>
   </div>
   <div class="progress-summary">
-    <div class="pstat"><div class="pstat-n" id="statConfirmed">0</div><div class="pstat-l">Confirmed verses</div></div>
-    <div class="pstat"><div class="pstat-n" id="statPages">0</div><div class="pstat-l">Completed pages</div></div>
+    <div class="pstat"><div class="pstat-n" id="statConfirmed">0</div><div class="pstat-l" data-i18n="progress.confirmedVerses">Confirmed verses</div></div>
+    <div class="pstat"><div class="pstat-n" id="statPages">0</div><div class="pstat-l" data-i18n="progress.completedPages">Completed pages</div></div>
   </div>
   <section class="bm-card" id="bmCard" hidden>
     <button class="bm-btn" id="bmBtn" data-action="openBookmark">
       <span class="bm-mark" aria-hidden="true"></span>
       <span class="bm-text">
-        <span class="bm-kicker">Red thread · where you left off</span>
+        <span class="bm-kicker" data-i18n="progress.redThreadKicker">Red thread · where you left off</span>
         <span class="bm-title" id="bmTitle">—</span>
         <span class="bm-sub" id="bmSub">—</span>
       </span>
@@ -180,9 +181,9 @@
     </button>
   </section>
   <div class="surah-legend">
-    <span class="lg lg-done"><i></i>Memorized</span>
-    <span class="lg lg-cur"><i></i>In progress</span>
-    <span class="lg lg-todo"><i></i>Not started</span>
+    <span class="lg lg-done"><i></i><span data-i18n="progress.legendDone">Memorized</span></span>
+    <span class="lg lg-cur"><i></i><span data-i18n="progress.legendCur">In progress</span></span>
+    <span class="lg lg-todo"><i></i><span data-i18n="progress.legendTodo">Not started</span></span>
   </div>
   <div class="surah-list" id="surahList"></div>
   <div class="progress-list" id="progressList"></div>
@@ -192,26 +193,26 @@
 <section id="screen-settings" class="screen" data-screen="settings">
   <header class="topbar">
     <button class="icon-btn" data-action="openParentPanel" aria-label="Back">‹</button>
-    <h1 class="topbar-title">Settings</h1>
+    <h1 class="topbar-title" data-i18n="settings.title">Settings</h1>
     <span class="topbar-spacer"></span>
   </header>
   <div class="form">
     <label class="switch-row">
-      <span>Show cat mascot</span>
+      <span data-i18n="settings.showMascot">Show cat mascot</span>
       <input type="checkbox" data-setting="showMascot">
     </label>
     <label class="switch-row">
-      <span>Keep listening with screen locked</span>
+      <span data-i18n="settings.screenLocked">Keep listening with screen locked</span>
       <input type="checkbox" data-setting="playWithScreenLocked">
     </label>
 
     <div class="field">
-      <label class="field-label" for="setReciter">Reciter</label>
+      <label class="field-label" for="setReciter" data-i18n="settings.reciter">Reciter</label>
       <select id="setReciter" class="input" data-setting-select="reciterId"></select>
     </div>
 
     <div class="info-box">
-      <div class="field-label">Mushaf and source information</div>
+      <div class="field-label" data-i18n="settings.sourceTitle">Mushaf and source information</div>
       <ul class="info-list" id="sourceInfo"></ul>
     </div>
   </div>
@@ -223,7 +224,7 @@
 
 <div class="sheet" id="sheet-pageJump" hidden role="dialog" aria-label="Select page">
   <div class="sheet-grab"></div>
-  <h2 class="sheet-title">Select page</h2>
+  <h2 class="sheet-title" data-i18n="sheet.selectPage">Select page</h2>
   <div class="wheel-wrap">
     <div class="wheel-band" aria-hidden="true"></div>
     <div class="wheel" id="pageWheel" tabindex="0" role="listbox" aria-label="Page number wheel"></div>
@@ -234,10 +235,10 @@
     <button class="wheel-step" data-action="wheelStep" data-wheel-step="1" aria-label="Forward 1 page">+1</button>
     <button class="wheel-step" data-action="wheelStep" data-wheel-step="10" aria-label="Forward 10 pages">+10</button>
   </div>
-  <div class="wheel-hint" id="wheelHint">Page 1 of 603</div>
+  <div class="wheel-hint" id="wheelHint"></div>
   <div class="sheet-actions">
-    <button class="btn btn-secondary" data-action="closeSheet">Cancel</button>
-    <button class="btn btn-primary" data-action="confirmWheel">Go</button>
+    <button class="btn btn-secondary" data-action="closeSheet" data-i18n="sheet.cancel">Cancel</button>
+    <button class="btn btn-primary" data-action="confirmWheel" data-i18n="sheet.go">Go</button>
   </div>
 </div>
 

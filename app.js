@@ -10,6 +10,252 @@ const PAGES_RAW = Q.pages;
 const SURAHS = Q.surahs;
 const TR = Q.tr;
 
+/* ============================================================
+   i18n — UI language (en / tr). Presentation only: no Quran text is
+   translated or touched; only interface labels.
+   ============================================================ */
+const I18N = {
+  en: {
+    'app.title': 'My Quran Journey',
+    'word.page': 'Page',
+    'word.verse': 'verse',
+    'word.verses': 'verses',
+    'pageOf': 'Page {p} of {t}',
+    'pageShort': 'Page {p}',
+    'home.tonight': 'Tonight',
+    'home.whereLeft': 'Where you left off',
+    'home.continue': 'Continue memorizing',
+    'home.goToPage': 'Go to page',
+    'home.choosePage': 'Choose page',
+    'home.complete': 'Memorization plan complete',
+    'home.status': 'Status',
+    'home.allConfirmed': 'All verses confirmed',
+    'home.review': 'Review',
+    'home.verse': 'Verse',
+    'home.redThread': 'Red thread',
+    'home.lastConfirmed': 'Last confirmed: {label}',
+    'status.idle': 'Ready to listen',
+    'status.loading': 'Preparing audio',
+    'status.playing': 'Listen',
+    'status.stopped': 'Playback stopped',
+    'status.finished': 'Stopping here for tonight',
+    'status.error': 'Could not start audio',
+    'reader.homeAria': 'Home',
+    'reader.loopAria': 'Loop page',
+    'reader.playAria': 'Play',
+    'reader.stopAria': 'Stop',
+    'reader.confirmAria': 'Memorized',
+    'reader.prevAria': 'Previous page',
+    'reader.nextAria': 'Next page',
+    'reader.memorizedHint': 'This verse is memorized',
+    'reader.pressAgain': 'Press \u25b6 to start again',
+    'reader.tryAgain': 'Try again',
+    'reader.audioFailed': 'This verse audio could not load.',
+    'reader.confirmed': 'Confirmed',
+    'reader.loopOn': 'Page loop on',
+    'reader.loopOff': 'Page loop off',
+    'reader.selected': 'Selected verse',
+    'reader.playing': 'Playing verse',
+    'star.all': 'All verses on this page are memorized',
+    'star.none': 'This page is not memorized yet',
+    'summary.title': "Let's stop here for tonight",
+    'summary.body': 'Next time you can continue from the verse you last picked.',
+    'summary.home': 'Back to home',
+    'summary.reading': 'Back to reading',
+    'parent.title': 'Parent Panel',
+    'parent.plan': 'Memorization plan',
+    'parent.planDesc': 'Set the starting point and listening order.',
+    'parent.progress': 'Progress',
+    'parent.progressDesc': 'See confirmed verses and completed pages.',
+    'parent.settings': 'Settings',
+    'parent.settingsDesc': 'Audio, mascot and screen options.',
+    'panel.whereLeft': 'Where you left off',
+    'panel.notStarted': 'Not started yet',
+    'panel.pagesOpened': 'pages opened',
+    'panel.versesConfirmed': 'verses confirmed',
+    'panel.pagesCompleted': 'pages completed',
+    'panel.progress': 'progress',
+    'plan.title': 'Memorization plan',
+    'plan.startLabel': 'Starting page and verse',
+    'plan.helper': 'Changing the starting point does not erase your existing confirmations.',
+    'plan.save': 'Save',
+    'plan.pagePlaceholder': 'Page',
+    'progress.title': 'Memorization progress',
+    'progress.memorized': 'Memorized',
+    'progress.confirmedVerses': 'Confirmed verses',
+    'progress.completedPages': 'Completed pages',
+    'progress.redThreadKicker': 'Red thread \u00b7 where you left off',
+    'progress.legendDone': 'Memorized',
+    'progress.legendCur': 'In progress',
+    'progress.legendTodo': 'Not started',
+    'progress.sub': '{v} of {vt} verses \u00b7 {d} of {pt} pages completed',
+    'progress.bmSub': 'Page {p} of {t} \u00b7 tap to jump there',
+    'progress.emptyTitle': 'No confirmed verses yet',
+    'progress.emptyBody': 'Verses appear here once you use the Memorized button in the reader.',
+    'progress.openVerse': 'Open verse',
+    'progress.remove': 'Remove',
+    'progress.done': '\u2713 done',
+    'progress.rowMeta': '{c} / {t} verses',
+    'surah.aria': '{name} \u2014 {label}, {c} of {t} verses',
+    'surah.done': 'Memorized',
+    'surah.part': 'In progress',
+    'surah.todo': 'Not started',
+    'settings.title': 'Settings',
+    'settings.showMascot': 'Show cat mascot',
+    'settings.screenLocked': 'Keep listening with screen locked',
+    'settings.reciter': 'Reciter',
+    'settings.sourceTitle': 'Mushaf and source information',
+    'source.mushaf': 'Mushaf: Madinah layout \u2014 page 1 = F\u00e2tiha + Bakara 1-5 (603 pages shown; Tanzil Uthmani, CC BY 3.0)',
+    'source.translation': 'Translation: Diyanet (Turkey)',
+    'source.reciter': 'Reciter: {name}',
+    'source.font': 'Font: Amiri Quran (OFL)',
+    'sheet.selectPage': 'Select page',
+    'sheet.cancel': 'Cancel',
+    'sheet.go': 'Go',
+    'dialog.removeTitle': 'Remove memorization confirmation?',
+    'dialog.removeBody': 'This verse will appear unconfirmed again.',
+    'dialog.remove': 'Remove',
+    'dialog.cancel': 'Cancel',
+    'error.pageRange': 'Enter a page number between 1 and {n}.',
+    'lang.label': 'Language',
+    'media.album': 'Quran Journey'
+  },
+  tr: {
+    'app.title': 'Kuran Yolculu\u011fum',
+    'word.page': 'Sayfa',
+    'word.verse': 'ayet',
+    'word.verses': 'ayet',
+    'pageOf': 'Sayfa {p} / {t}',
+    'pageShort': 'Sayfa {p}',
+    'home.tonight': 'Bu gece',
+    'home.whereLeft': 'Kald\u0131\u011f\u0131n yer',
+    'home.continue': 'Ezbere devam et',
+    'home.goToPage': 'Sayfaya git',
+    'home.choosePage': 'Sayfa se\u00e7',
+    'home.complete': 'Ezber plan\u0131 tamamland\u0131',
+    'home.status': 'Durum',
+    'home.allConfirmed': 'T\u00fcm ayetler onayland\u0131',
+    'home.review': 'Tekrar et',
+    'home.verse': 'Ayet',
+    'home.redThread': 'K\u0131rm\u0131z\u0131 iplik',
+    'home.lastConfirmed': 'Son onaylanan: {label}',
+    'status.idle': 'Dinlemeye haz\u0131r',
+    'status.loading': 'Ses haz\u0131rlan\u0131yor',
+    'status.playing': 'Dinle',
+    'status.stopped': '\u00c7alma durdu',
+    'status.finished': 'Bu gece buraya kadar',
+    'status.error': 'Ses ba\u015flat\u0131lamad\u0131',
+    'reader.homeAria': 'Ana sayfa',
+    'reader.loopAria': 'Sayfay\u0131 d\u00f6ng\u00fcde \u00e7al',
+    'reader.playAria': '\u00c7al',
+    'reader.stopAria': 'Durdur',
+    'reader.confirmAria': 'Ezberlendi',
+    'reader.prevAria': '\u00d6nceki sayfa',
+    'reader.nextAria': 'Sonraki sayfa',
+    'reader.memorizedHint': 'Bu ayet ezberlendi',
+    'reader.pressAgain': 'Tekrar ba\u015flamak i\u00e7in \u25b6 bas',
+    'reader.tryAgain': 'Tekrar dene',
+    'reader.audioFailed': 'Bu ayetin sesi y\u00fcklenemedi.',
+    'reader.confirmed': 'Onayland\u0131',
+    'reader.loopOn': 'Sayfa d\u00f6ng\u00fcs\u00fc a\u00e7\u0131k',
+    'reader.loopOff': 'Sayfa d\u00f6ng\u00fcs\u00fc kapal\u0131',
+    'reader.selected': 'Se\u00e7ili ayet',
+    'reader.playing': '\u00c7alan ayet',
+    'star.all': 'Bu sayfadaki t\u00fcm ayetler ezberlendi',
+    'star.none': 'Bu sayfa hen\u00fcz ezberlenmedi',
+    'summary.title': 'Bu gece burada dural\u0131m',
+    'summary.body': 'Bir dahaki sefere en son se\u00e7ti\u011fin ayetten devam edebilirsin.',
+    'summary.home': 'Ana sayfaya d\u00f6n',
+    'summary.reading': 'Okumaya d\u00f6n',
+    'parent.title': 'Veli Paneli',
+    'parent.plan': 'Ezber plan\u0131',
+    'parent.planDesc': 'Ba\u015flang\u0131\u00e7 noktas\u0131n\u0131 ve dinleme s\u0131ras\u0131n\u0131 ayarla.',
+    'parent.progress': '\u0130lerleme',
+    'parent.progressDesc': 'Onaylanan ayetleri ve tamamlanan sayfalar\u0131 g\u00f6r.',
+    'parent.settings': 'Ayarlar',
+    'parent.settingsDesc': 'Ses, maskot ve ekran se\u00e7enekleri.',
+    'panel.whereLeft': 'Kald\u0131\u011f\u0131n yer',
+    'panel.notStarted': 'Hen\u00fcz ba\u015flanmad\u0131',
+    'panel.pagesOpened': 'a\u00e7\u0131lan sayfa',
+    'panel.versesConfirmed': 'onaylanan ayet',
+    'panel.pagesCompleted': 'tamamlanan sayfa',
+    'panel.progress': 'ilerleme',
+    'plan.title': 'Ezber plan\u0131',
+    'plan.startLabel': 'Ba\u015flang\u0131\u00e7 sayfas\u0131 ve ayeti',
+    'plan.helper': 'Ba\u015flang\u0131\u00e7 noktas\u0131n\u0131 de\u011fi\u015ftirmek mevcut onaylar\u0131n\u0131 silmez.',
+    'plan.save': 'Kaydet',
+    'plan.pagePlaceholder': 'Sayfa',
+    'progress.title': 'Ezber ilerlemesi',
+    'progress.memorized': 'Ezberlenen',
+    'progress.confirmedVerses': 'Onaylanan ayet',
+    'progress.completedPages': 'Tamamlanan sayfa',
+    'progress.redThreadKicker': 'K\u0131rm\u0131z\u0131 iplik \u00b7 kald\u0131\u011f\u0131n yer',
+    'progress.legendDone': 'Ezberlendi',
+    'progress.legendCur': 'Devam ediyor',
+    'progress.legendTodo': 'Ba\u015flanmad\u0131',
+    'progress.sub': '{v} / {vt} ayet \u00b7 {d} / {pt} sayfa tamam',
+    'progress.bmSub': 'Sayfa {p} / {t} \u00b7 oraya gitmek i\u00e7in dokun',
+    'progress.emptyTitle': 'Hen\u00fcz onaylanan ayet yok',
+    'progress.emptyBody': 'Okuyucuda Ezberlendi d\u00fc\u011fmesine bas\u0131nca ayetler burada g\u00f6r\u00fcn\u00fcr.',
+    'progress.openVerse': 'Ayeti a\u00e7',
+    'progress.remove': 'Kald\u0131r',
+    'progress.done': '\u2713 tamam',
+    'progress.rowMeta': '{c} / {t} ayet',
+    'surah.aria': '{name} \u2014 {label}, {c} / {t} ayet',
+    'surah.done': 'Ezberlendi',
+    'surah.part': 'Devam ediyor',
+    'surah.todo': 'Ba\u015flanmad\u0131',
+    'settings.title': 'Ayarlar',
+    'settings.showMascot': 'Kedi maskotunu g\u00f6ster',
+    'settings.screenLocked': 'Ekran kilitliyken dinlemeye devam et',
+    'settings.reciter': 'Okuyucu',
+    'settings.sourceTitle': 'Mushaf ve kaynak bilgisi',
+    'source.mushaf': 'Mushaf: Medine d\u00fcheni \u2014 1. sayfa = F\u00e2tiha + Bakara 1-5 (603 sayfa g\u00f6steriliyor; Tanzil Uthmani, CC BY 3.0)',
+    'source.translation': 'Meal: Diyanet (T\u00fcrkiye)',
+    'source.reciter': 'Okuyucu: {name}',
+    'source.font': 'Yaz\u0131 tipi: Amiri Quran (OFL)',
+    'sheet.selectPage': 'Sayfa se\u00e7',
+    'sheet.cancel': '\u0130ptal',
+    'sheet.go': 'Git',
+    'dialog.removeTitle': 'Ezber onay\u0131 kald\u0131r\u0131ls\u0131n m\u0131?',
+    'dialog.removeBody': 'Bu ayet yeniden onays\u0131z g\u00f6r\u00fcnecek.',
+    'dialog.remove': 'Kald\u0131r',
+    'dialog.cancel': '\u0130ptal',
+    'error.pageRange': '1 ile {n} aras\u0131nda bir sayfa numaras\u0131 gir.',
+    'lang.label': 'Dil',
+    'media.album': 'Kuran Yolculu\u011fum'
+  }
+};
+
+let LANG = 'en';
+
+function t(key) {
+  const d = I18N[LANG] || I18N.en;
+  if (d && d[key] !== undefined) return d[key];
+  if (I18N.en[key] !== undefined) return I18N.en[key];
+  return key;
+}
+function tf(key, vars) {
+  let s = t(key);
+  if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(String(vars[k])); });
+  return s;
+}
+function detectLang() {
+  const nav = String((typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage)) || 'en').toLowerCase();
+  return nav.indexOf('tr') === 0 ? 'tr' : 'en';
+}
+function resolvedLang() {
+  const s = (typeof S !== 'undefined' && S) ? S.lang : null;
+  return (s === 'tr' || s === 'en') ? s : detectLang();
+}
+/* translate every static [data-i18n] / [data-i18n-aria] / [data-i18n-ph] node */
+function applyStaticText() {
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  $$('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
+  document.title = t('app.title');
+}
+
 /* PRESENTATION MERGE (Chief, 2026-12-18): Madinah page 1 (Fâtiha) and page 2
    (Bakara 1-5, "Elif Lâm Mîm") are shown as ONE page 1. quran-data.js is never
    touched (RULES R1): the merged page is derived here at boot. Displayed total
@@ -33,6 +279,7 @@ PAGES.forEach(pg => pg.v.forEach(v => ALL_VERSE_KEYS.add(v.k)));
 const TOTAL_VERSES = ALL_VERSE_KEYS.size;   // 6236
 
 const STORE_KEY = 'quran_journey_v2';
+
 const AUDIO_BASE = {
   abdulbasit_murattal: 'https://everyayah.com/data/Abdul_Basit_Murattal_192kbps'
 };
@@ -108,6 +355,7 @@ const DEFAULT_STATE = {
     maxSessionMinutes: 5
   },
   selectedReciterId: 'abdulbasit_murattal',
+  lang: null,                // UI language: 'tr' | 'en' | null (= follow device)
   v: 2                       // presentation schema (2 = Fâtiha+Bakara 1-5 merged into page 1)
 };
 
@@ -129,6 +377,7 @@ function load() {
     if (p.session) Object.assign(out.session, p.session);
     if (p.settings) Object.assign(out.settings, p.settings);
     if (p.selectedReciterId) out.selectedReciterId = p.selectedReciterId;
+    if (p.lang === 'tr' || p.lang === 'en') out.lang = p.lang;
     if (!Array.isArray(out.progress.confirmedVerseIds)) out.progress.confirmedVerseIds = [];
 
     // --- schema v1 -> v2: Madinah pages 1 and 2 are now ONE page 1 ---------
@@ -218,7 +467,7 @@ function displayVerseNumber(k, dataNumber) {
 function verseLabel(k) {
   const v = VERSE_INDEX[k];
   if (!v) return '';
-  return v.surahName + ' · ' + displayVerseNumber(k, v.verseNumber) + '. verse';
+  return v.surahName + ' · ' + displayVerseNumber(k, v.verseNumber) + '. ' + t('word.verse');
 }
 function verseMeaning(k) { return TR[k] || ''; }
 
@@ -233,7 +482,7 @@ function pageSurahs(p) {
 }
 function pageHeading(p) {
   const ss = pageSurahs(p);
-  if (!ss.length) return 'Page ' + p;
+  if (!ss.length) return tf('pageShort', { p: p });
   // list every surah on the page, not just the first and last
   return ss.map(s => s.name_tr).join(' · ');
 }
@@ -278,12 +527,12 @@ function showScreen(name) {
 
 /* ---------------- status labels ---------------- */
 const STATUS_LABEL = {
-  idle: 'Ready to listen',
-  loading: 'Preparing audio',
-  playing: 'Listen',
-  stopped: 'Playback stopped',
-  finished: 'Stopping here for tonight',
-  error: 'Could not start audio'
+  get idle() { return t('status.idle'); },
+  get loading() { return t('status.loading'); },
+  get playing() { return t('status.playing'); },
+  get stopped() { return t('status.stopped'); },
+  get finished() { return t('status.finished'); },
+  get error() { return t('status.error'); }
 };
 
 /* ---------------- progress helpers ---------------- */
@@ -429,25 +678,25 @@ function renderHome() {
     // completed state
     card.classList.add('completed');
     const btn = card.querySelector('button[data-action]');
-    card.querySelector('.card-kicker').textContent = 'Memorization plan complete';
-    fields.innerHTML = '<div class="resume-field"><span class="rfl">Status</span>' +
-      '<span class="rfv">All verses confirmed</span></div>';
+    card.querySelector('.card-kicker').textContent = t('home.complete');
+    fields.innerHTML = '<div class="resume-field"><span class="rfl">' + esc(t('home.status')) + '</span>' +
+      '<span class="rfv">' + esc(t('home.allConfirmed')) + '</span></div>';
     btn.dataset.action = 'openReview';
-    btn.innerHTML = '<span>Review</span><span aria-hidden="true">→</span>';
+    btn.innerHTML = '<span>' + esc(t('home.review')) + '</span><span aria-hidden="true">→</span>';
   } else {
     card.classList.remove('completed');
     const v = verseInfo(next);
     const bm = S.progress.bookmark;
     const bmKey = (bm && bm.verseKey && bm.page === v.pageNumber) ? bm.verseKey : null;
-    card.querySelector('.card-kicker').textContent = 'Where you left off';
+    card.querySelector('.card-kicker').textContent = t('home.whereLeft');
     fields.innerHTML =
-      '<div class="resume-field"><span class="rfl">Verse</span>' +
+      '<div class="resume-field"><span class="rfl">' + esc(t('home.verse')) + '</span>' +
       '<span class="rfv">' + esc(bmKey ? verseLabel(bmKey) : verseLabel(next)) + '</span></div>' +
-      '<div class="resume-field"><span class="rfl">Red thread</span>' +
-      '<span class="rfv">' + (bm && bm.page ? ('Page ' + bm.page) : '—') + '</span></div>';
+      '<div class="resume-field"><span class="rfl">' + esc(t('home.redThread')) + '</span>' +
+      '<span class="rfv">' + (bm && bm.page ? esc(tf('pageShort', { p: bm.page })) : '—') + '</span></div>';
     const btn = card.querySelector('button[data-action]');
     btn.dataset.action = 'openNextUnconfirmedVerse';
-    btn.innerHTML = '<span>Continue memorizing</span><span aria-hidden="true">→</span>';
+    btn.innerHTML = '<span>' + esc(t('home.continue')) + '</span><span aria-hidden="true">→</span>';
   }
 
   // caption: last confirmed
@@ -455,13 +704,13 @@ function renderHome() {
   if (lc && verseInfo(lc)) {
     const v = verseInfo(lc);
     caption.hidden = false;
-    caption.textContent = 'Last confirmed: ' + verseLabel(lc);
+    caption.textContent = tf('home.lastConfirmed', { label: verseLabel(lc) });
   } else {
     caption.hidden = true;
   }
 
   const pb = $('#homePageLabel');
-  if (pb) pb.textContent = 'Page ' + (S.progress.lastPage || S.session.pageNumber || 1);
+  if (pb) pb.textContent = tf('pageShort', { p: (S.progress.lastPage || S.session.pageNumber || 1) });
 
   applyMascotVisibility();
   renderSourceInfo();
@@ -497,7 +746,7 @@ function buildWheel() {
     const p = wheelValue();
     wheelPage = p;
     const h = $('#wheelHint');
-    if (h) h.textContent = 'Page ' + p + ' of ' + PAGE_COUNT;
+    if (h) h.textContent = tf('pageOf', { p: p, t: PAGE_COUNT });
     paintWheelActive(p);
   }, { passive: true });
   w.addEventListener('click', e => {
@@ -524,7 +773,7 @@ function setWheelValue(p) {
     wheelProgTimer = setTimeout(() => { wheelProgrammatic = false; }, 90);
   }
   const h = $('#wheelHint');
-  if (h) h.textContent = 'Page ' + p + ' of ' + PAGE_COUNT;
+  if (h) h.textContent = tf('pageOf', { p: p, t: PAGE_COUNT });
   paintWheelActive(p);
 }
 let wheelProgTimer = null;
@@ -760,9 +1009,7 @@ function updatePageStar() {
   const all = pageAllConfirmed(S.session.pageNumber);
   const numEl = document.getElementById('pageStarNum');
   if (numEl) numEl.textContent = String(completedPageCount());
-  el.setAttribute('aria-label', all
-    ? 'All verses on this page are memorized'
-    : 'This page is not memorized yet');
+  el.setAttribute('aria-label', all ? t('star.all') : t('star.none'));
   const stage = el.closest('.page-stage') || el.parentElement;
   if (stage) {
     const had = stage.classList.contains('has-star');
@@ -797,11 +1044,11 @@ function applyVerseStates() {
   }
   // accessibility
   $$('#mushaf [data-v]').forEach(el => el.removeAttribute('aria-label'));
-  if (st.selectedVerseId) paintAria(st.selectedVerseId, 'Selected verse');
-  if (st.activeVerseId && (st.status === 'playing' || st.status === 'loading')) paintAria(st.activeVerseId, 'Playing verse');
+  if (st.selectedVerseId) paintAria(st.selectedVerseId, t('reader.selected'));
+  if (st.activeVerseId && (st.status === 'playing' || st.status === 'loading')) paintAria(st.activeVerseId, t('reader.playing'));
   $$('#mushaf [data-v]').forEach(el => {
     const k = el.dataset.v;
-    if (isConfirmed(k)) el.setAttribute('aria-label', (el.getAttribute('aria-label') ? el.getAttribute('aria-label') + ', ' : '') + 'Memorized');
+    if (isConfirmed(k)) el.setAttribute('aria-label', (el.getAttribute('aria-label') ? el.getAttribute('aria-label') + ', ' : '') + t('progress.memorized'));
   });
   updatePageStar();
   updateFocusCard();
@@ -842,7 +1089,7 @@ function updateFocusCard() {
 
   if (focusKey !== k) {
     focusKey = k;
-    label.textContent = v.surahName + ' · ' + displayVerseNumber(k, v.verseNumber) + '. verse';
+    label.textContent = v.surahName + ' · ' + displayVerseNumber(k, v.verseNumber) + '. ' + t('word.verse');
     ar.classList.add('swap');
     setTimeout(() => {
       ar.textContent = v.arabicText;
@@ -1024,13 +1271,14 @@ function updatePlayerUI() {
   const canConfirm = !!sel && !isConfirmed(sel) && !activePlayback;
   confBtn.disabled = !canConfirm;
   confBtn.setAttribute('aria-pressed', sel && isConfirmed(sel) ? 'true' : 'false');
-  confBtn.title = sel && isConfirmed(sel) ? 'Confirmed' : 'Memorized';
+  confBtn.setAttribute('aria-label', t('reader.confirmAria'));
+  confBtn.title = sel && isConfirmed(sel) ? t('reader.confirmed') : t('reader.confirmAria');
 
   // hint
   const hint = $('#playerHint');
-  if (sel && isConfirmed(sel)) hint.textContent = 'This verse is memorized';
-  else if (st === 'stopped') hint.textContent = 'Press ▶ to start again';
-  else if (st === 'error') hint.textContent = 'Try again';
+  if (sel && isConfirmed(sel)) hint.textContent = t('reader.memorizedHint');
+  else if (st === 'stopped') hint.textContent = t('reader.pressAgain');
+  else if (st === 'error') hint.textContent = t('reader.tryAgain');
   else hint.textContent = '';
 }
 
@@ -1064,7 +1312,7 @@ function openPage(pageNumber, opts) {
 
   showScreen('reader');
   setBookmark(p);
-  $('#readerPagePill').textContent = 'Page ' + p;
+  $('#readerPagePill').textContent = tf('pageShort', { p: p });
   $('#readerHeading').textContent = pageHeading(p);
   updatePageNav();
   renderMushaf(p);
@@ -1185,7 +1433,7 @@ function playCurrentVerse() {
       S.session.status = 'error';
       playbackActive = false;
       updatePlayerUI();
-      toast('This verse audio could not load.', 'Try again', () => startPlayback());
+      toast(t('reader.audioFailed'), t('reader.tryAgain'), () => startPlayback());
     });
   }
   startFadeWatch();
@@ -1193,7 +1441,7 @@ function playCurrentVerse() {
 
 /* refresh the reader when the page changes (without breaking playback) */
 function refreshReaderPage(p) {
-  $('#readerPagePill').textContent = 'Page ' + p;
+  $('#readerPagePill').textContent = tf('pageShort', { p: p });
   $('#readerHeading').textContent = pageHeading(p);
   updatePageNav();
   renderMushaf(p);
@@ -1377,10 +1625,10 @@ function undoLastConfirmation() {
 function requestRemoveConfirmation(key) {
   const v = verseInfo(key);
   openDialog({
-    title: 'Remove memorization confirmation?',
-    body: 'This verse will appear unconfirmed again.',
-    confirmLabel: 'Remove',
-    cancelLabel: 'Cancel',
+    title: t('dialog.removeTitle'),
+    body: t('dialog.removeBody'),
+    confirmLabel: t('dialog.remove'),
+    cancelLabel: t('dialog.cancel'),
     onConfirm: () => {
       S.progress.confirmedVerseIds = S.progress.confirmedVerseIds.filter(k => k !== key);
       if (S.progress.lastConfirmedVerseId === key) {
@@ -1399,7 +1647,7 @@ function validateAndOpenPage(raw, errEl) {
   const ok = /^\d+$/.test(String(raw).trim()) && n >= 1 && n <= PAGE_COUNT;
   if (!ok) {
     if (errEl) {
-      errEl.textContent = 'Enter a page number between 1 and ' + PAGE_COUNT + '.';
+      errEl.textContent = tf('error.pageRange', { n: PAGE_COUNT });
       errEl.hidden = false;
     }
     return false;
@@ -1461,14 +1709,14 @@ function renderPanelSummary() {
 
   box.innerHTML =
     '<div class="psum-row">' +
-      '<div class="psum-k">Where you left off</div>' +
-      '<div class="psum-v">' + (bm ? ('Page ' + bm.page + (bm.surah ? ' · ' + esc(bm.surah) + (bm.verse ? ' · ' + bm.verse + '. verse' : '') : '')) : 'Not started yet') + '</div>' +
+      '<div class="psum-k">' + esc(t('panel.whereLeft')) + '</div>' +
+      '<div class="psum-v">' + (bm ? (esc(tf('pageShort', { p: bm.page })) + (bm.surah ? ' · ' + esc(bm.surah) + (bm.verse ? ' · ' + bm.verse + '. ' + esc(t('word.verse')) : '') : '')) : esc(t('panel.notStarted'))) + '</div>' +
     '</div>' +
     '<div class="psum-stats">' +
-      '<div class="psum-stat"><b>' + totalRead + '</b><span>pages opened</span></div>' +
-      '<div class="psum-stat"><b>' + confirmed + '</b><span>verses confirmed</span></div>' +
-      '<div class="psum-stat"><b>' + donePages + '</b><span>pages completed</span></div>' +
-      '<div class="psum-stat"><b>' + formatPercent(pct) + '</b><span>progress</span></div>' +
+      '<div class="psum-stat"><b>' + totalRead + '</b><span>' + esc(t('panel.pagesOpened')) + '</span></div>' +
+      '<div class="psum-stat"><b>' + confirmed + '</b><span>' + esc(t('panel.versesConfirmed')) + '</span></div>' +
+      '<div class="psum-stat"><b>' + donePages + '</b><span>' + esc(t('panel.pagesCompleted')) + '</span></div>' +
+      '<div class="psum-stat"><b>' + formatPercent(pct) + '</b><span>' + esc(t('panel.progress')) + '</span></div>' +
     '</div>';
 }
 
@@ -1519,7 +1767,7 @@ function renderHealthBar() {
   fill.style.width = pct + '%';
   if (bar) bar.setAttribute('aria-valuenow', String(Math.round(pct)));
   if (pctEl) pctEl.textContent = formatPercent(pct);
-  if (sub) sub.textContent = verses + ' of ' + TOTAL_VERSES + ' verses · ' + done + ' of ' + PAGE_COUNT + ' pages completed';
+  if (sub) sub.textContent = tf('progress.sub', { v: verses, vt: TOTAL_VERSES, d: done, pt: PAGE_COUNT });
 }
 
 function renderSurahList() {
@@ -1534,9 +1782,9 @@ function renderSurahList() {
     if (c === total && total > 0) st = 'done';
     else if (c > 0) st = 'part';
     if (s.n === cur && st !== 'done') st = 'cur';
-    const label = st === 'done' ? 'Memorized' : (st === 'part' || st === 'cur') ? 'In progress' : 'Not started';
+    const label = st === 'done' ? t('surah.done') : (st === 'part' || st === 'cur') ? t('surah.part') : t('surah.todo');
     html += '<button class="srow s-' + st + '" data-surah="' + s.n + '" aria-label="' +
-      esc(s.name_tr) + ' — ' + label + ', ' + c + ' of ' + total + ' verses">' +
+      esc(tf('surah.aria', { name: s.name_tr, label: label, c: c, t: total })) + '">' +
       '<span class="snum">' + s.n + '</span>' +
       '<span class="sname">' + esc(s.name_tr) + '</span>' +
       '<span class="scount">' + c + '/' + total + '</span>' +
@@ -1568,7 +1816,7 @@ function renderBookmarkCard() {
   const vnum = v ? displayVerseNumber(key, v.verseNumber) : bm.verse;
   card.hidden = false;
   if (title) title.textContent = (surahName || 'Quran') + (vnum ? ' · ' + vnum + '. verse' : '');
-  if (sub) sub.textContent = 'Page ' + bm.page + ' of ' + PAGE_COUNT + ' · tap to jump there';
+  if (sub) sub.textContent = tf('progress.bmSub', { p: bm.page, t: PAGE_COUNT });
 }
 
 function renderProgress() {
@@ -1584,8 +1832,8 @@ function renderProgress() {
   if (!confirmedCount()) {
     const e = document.createElement('div');
     e.className = 'empty-state';
-    e.innerHTML = '<div class="empty-state-title">No confirmed verses yet</div>' +
-      '<div class="empty-state-body">Verses appear here once you use the Memorized button in the reader.</div>';
+    e.innerHTML = '<div class="empty-state-title">' + esc(t('progress.emptyTitle')) + '</div>' +
+      '<div class="empty-state-body">' + esc(t('progress.emptyBody')) + '</div>';
     list.appendChild(e);
     return;
   }
@@ -1612,9 +1860,9 @@ function renderProgress() {
 
     const head = document.createElement('div');
     head.className = 'prow';
-    head.innerHTML = '<span class="prn">Page ' + p + '</span>' +
-      '<span class="prc">' + keys.length + ' / ' + total + ' verses</span>' +
-      (keys.length === total ? '<span class="prbadge">✓ done</span>' : '');
+    head.innerHTML = '<span class="prn">' + esc(tf('pageShort', { p: p })) + '</span>' +
+      '<span class="prc">' + esc(tf('progress.rowMeta', { c: keys.length, t: total })) + '</span>' +
+      (keys.length === total ? '<span class="prbadge">' + esc(t('progress.done')) + '</span>' : '');
     head.onclick = () => openPage(p, { selectFirst: true });
     list.appendChild(head);
 
@@ -1629,12 +1877,12 @@ function renderProgress() {
       const openBtn = document.createElement('button');
       openBtn.className = 'btn btn-ghost';
       openBtn.style.cssText = 'min-height:34px;padding:6px 12px;font-size:13px;border-radius:10px';
-      openBtn.textContent = 'Open verse';
+      openBtn.textContent = t('progress.openVerse');
       openBtn.onclick = (ev) => { ev.stopPropagation(); openPage(p, { selectKey: k }); };
       const rmBtn = document.createElement('button');
       rmBtn.className = 'btn btn-ghost';
       rmBtn.style.cssText = 'min-height:34px;padding:6px 12px;font-size:13px;border-radius:10px;color:#A32D32';
-      rmBtn.textContent = 'Remove';
+      rmBtn.textContent = t('progress.remove');
       rmBtn.onclick = (ev) => { ev.stopPropagation(); requestRemoveConfirmation(k); };
       row.appendChild(openBtn);
       row.appendChild(rmBtn);
@@ -1661,15 +1909,53 @@ function renderSourceInfo() {
   const ul = $('#sourceInfo');
   if (!ul) return;
   ul.innerHTML =
-    '<li>Mushaf: Madinah layout — page 1 = Fâtiha + Bakara 1-5 (603 pages shown; Tanzil Uthmani, CC BY 3.0)</li>' +
-    '<li>Translation: Diyanet (Turkey)</li>' +
-    '<li>Reciter: ' + esc((RECITERS.find(r => r.id === S.selectedReciterId) || RECITERS[0]).name) + '</li>' +
-    '<li>Font: Amiri Quran (OFL)</li>';
+    '<li>' + esc(t('source.mushaf')) + '</li>' +
+    '<li>' + esc(t('source.translation')) + '</li>' +
+    '<li>' + esc(tf('source.reciter', { name: (RECITERS.find(r => r.id === S.selectedReciterId) || RECITERS[0]).name })) + '</li>' +
+    '<li>' + esc(t('source.font')) + '</li>';
+}
+
+
+/* ---------------- LANGUAGE ---------------- */
+function renderLangBtn() {
+  const b = document.getElementById('langBtn');
+  if (!b) return;
+  // shows the language you would switch TO
+  b.textContent = LANG === 'tr' ? 'EN' : 'TR';
+  b.setAttribute('aria-label', t('lang.label'));
+  b.title = t('lang.label');
+}
+
+function applyLang(initial) {
+  LANG = resolvedLang();
+  document.documentElement.lang = LANG;
+  applyStaticText();
+  renderLangBtn();
+  if (initial) return;
+  // re-render the dynamic parts of the screen that is open right now
+  if (currentScreen === 'home') renderHome();
+  if (currentScreen === 'parentPanel') renderParentPanel();
+  if (currentScreen === 'plan') renderPlan();
+  if (currentScreen === 'progress') renderProgress();
+  if (currentScreen === 'settings') renderSettings();
+  updatePlayerUI();
+  if (currentScreen === 'reader') {
+    $('#readerHeading').textContent = pageHeading(S.session.pageNumber);
+    updatePageNav();
+    applyVerseStates();
+  }
+}
+
+function toggleLang() {
+  S.lang = LANG === 'tr' ? 'en' : 'tr';
+  save(true);
+  applyLang(false);
 }
 
 /* ---------------- actions ---------------- */
 function handleAction(act, el, ev) {
   switch (act) {
+    case 'toggleLang': toggleLang(); break;
     case 'openParentPanel': showScreen('parentPanel'); break;
     case 'returnHome': stopPlaybackIfNeeded(); showScreen('home'); break;
     case 'returnToReader': showScreen('reader'); break;
@@ -1729,7 +2015,7 @@ function handleAction(act, el, ev) {
       S.settings.loopPage = !S.settings.loopPage;
       save(true);
       updatePlayerUI();
-      toast(S.settings.loopPage ? 'Page loop on' : 'Page loop off');
+      toast(S.settings.loopPage ? t('reader.loopOn') : t('reader.loopOff'));
       break;
     }
     case 'confirmSelectedVerse': confirmSelectedVerse(); break;
@@ -1866,6 +2152,7 @@ function boot() {
   // keep current document language direction for UI
   document.documentElement.dir = 'ltr';
 
+  applyLang(true);
   showScreen('home');
   applyMascotVisibility();
 
