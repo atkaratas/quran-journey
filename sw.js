@@ -1,9 +1,9 @@
 /* service worker — v2 shell + on-demand audio cache */
-const SHELL = 'ky-v2-shell-v56';
+const SHELL = 'ky-v2-shell-v57';
 const AUDIO = 'ky-v2-audio-v1';
 const SHELL_FILES = [
   './', './index.html', './app.css', './app.js', './quran-data.js', './cats.js', './manifest.json', './audio/bismillah.mp3', './audio/sadaqallah.mp3',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon-180.png', './favicon.ico', './icon.svg',
+  './mascots/index.json', './mascots/000-kedi.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon-180.png', './favicon.ico', './icon.svg',
   './fonts/amiri-quran-ar.woff2', './fonts/amiri-quran-latin.woff2'
 ];
 self.addEventListener('install', e => {
@@ -32,6 +32,19 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin === location.origin) {
+    if (url.pathname.endsWith('/mascots/index.json')) {
+      e.respondWith((async () => {
+        const cache = await caches.open(SHELL);
+        try {
+          const res = await fetch(req, { cache: 'no-store' });
+          if (res.ok) cache.put(req, res.clone());
+          return res;
+        } catch (err) {
+          return (await cache.match(req, { ignoreSearch: true })) || new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+      })());
+      return;
+    }
     e.respondWith((async () => {
       const cache = await caches.open(SHELL);
       const hit = await cache.match(req, { ignoreSearch: true });

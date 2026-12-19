@@ -633,25 +633,44 @@ function pageConfirmedCount(p) {
   return pageVerseKeys(pg).filter(k => isConfirmed(k)).length;
 }
 
-/* ---------------- mascot (cat sticker) ---------------- */
+/* ---------------- mascot (animal stickers) ----------------
+   Raster stickers live in mascots/ (list in mascots/index.json, produced by
+   tools/process-mascots.py from the 1024px originals). If that list is not
+   there, the old inline SVG cats are used as a fallback. */
 let catIdx = 0;
+let MASCOTS = [];
 function pickCat() {
+  const n = MASCOTS.length || 100;
   const prev = catIdx;
-  let n = prev;
-  for (let i = 0; i < 8 && n === prev; i++) n = Math.floor(Math.random() * 100);
-  catIdx = n;
-  return n;
+  let m = prev;
+  for (let i = 0; i < 8 && m === prev; i++) m = Math.floor(Math.random() * n);
+  catIdx = m;
+  return m;
 }
 function catSvgAt(i) {
   return (window.catSvg ? window.catSvg(i) : '');
 }
+function mascotMarkup(i) {
+  if (!MASCOTS.length) return catSvgAt(i);
+  return '<img src="mascots/' + esc(MASCOTS[i % MASCOTS.length]) + '" alt="" draggable="false" decoding="async">';
+}
 function applyMascotVisibility() {
   const show = !!S.settings.showMascot;
   const a = $('#homeMascot'), b = $('#summaryMascot');
-  const svg = show ? catSvgAt(catIdx) : '';
+  const svg = show ? mascotMarkup(catIdx) : '';
   if (a) { a.innerHTML = svg; a.hidden = !show; }
   if (b) { b.innerHTML = svg; b.hidden = !show; }
   if (currentScreen === 'reader') { const a2 = $('#homeMascot'); if (a2) a2.hidden = true; }
+}
+function loadMascots() {
+  if (typeof fetch !== 'function') return;
+  fetch('mascots/index.json', { cache: 'no-cache' })
+    .then(r => (r.ok ? r.json() : []))
+    .then(list => {
+      if (Array.isArray(list) && list.length) { MASCOTS = list; pickCat(); }
+      applyMascotVisibility();
+    })
+    .catch(() => {});
 }
 
 /* ---------------- toast / dialog ---------------- */
@@ -2201,6 +2220,7 @@ document.addEventListener('visibilitychange', () => {
 /* ---------------- boot ---------------- */
 function boot() {
   pickCat();
+  loadMascots();
   initMediaSession();
   // restore last page but do not autoplay
   const p = Math.max(1, Math.min(PAGE_COUNT, S.session.pageNumber || 1));
