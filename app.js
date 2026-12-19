@@ -118,6 +118,18 @@ const I18N = {
     'dialog.cancel': 'Cancel',
     'error.pageRange': 'Enter a page number between 1 and {n}.',
     'lang.label': 'Language',
+    'howto.kicker': 'How to use',
+    'howto.s1t': 'Pick a page',
+    'howto.s1d': 'Tap "Go to page" and choose where to start. Or just continue where you left off.',
+    'howto.s2t': 'Listen',
+    'howto.s2d': 'Press \u25b6. The recitation goes on to the next verse by itself.',
+    'howto.s3t': 'Mark it memorized',
+    'howto.s3d': 'Press \u2713 when you know the verse by heart. Tapping the verse number does the same.',
+    'howto.s4t': 'Earn the star',
+    'howto.s4d': 'When every verse on a page is confirmed, that page gets a green star.',
+    'howto.close': 'Got it',
+    'parent.howto': 'How to use',
+    'parent.howtoDesc': 'Show the quick help card on the home screen.',
     'media.album': 'Quran Journey'
   },
   tr: {
@@ -223,6 +235,18 @@ const I18N = {
     'dialog.cancel': '\u0130ptal',
     'error.pageRange': '1 ile {n} aras\u0131nda bir sayfa numaras\u0131 gir.',
     'lang.label': 'Dil',
+    'howto.kicker': 'Nas\u0131l kullan\u0131l\u0131r',
+    'howto.s1t': 'Sayfa se\u00e7',
+    'howto.s1d': '"Sayfaya git" ile ba\u015flayaca\u011f\u0131n yeri se\u00e7. Ya da kald\u0131\u011f\u0131n yerden devam et.',
+    'howto.s2t': 'Dinle',
+    'howto.s2d': '\u25b6 bas. Tilavet kendili\u011finden sonraki ayete ge\u00e7er.',
+    'howto.s3t': 'Ezberlendi olarak i\u015faretle',
+    'howto.s3d': 'Ayeti ezberledi\u011finde \u2713 bas. Ayet numaras\u0131na dokunmak da ayn\u0131 \u015feyi yapar.',
+    'howto.s4t': 'Y\u0131ld\u0131z\u0131 kazan',
+    'howto.s4d': 'Bir sayfadaki t\u00fcm ayetler onaylan\u0131nca o sayfa ye\u015fil y\u0131ld\u0131z al\u0131r.',
+    'howto.close': 'Anlad\u0131m',
+    'parent.howto': 'Nas\u0131l kullan\u0131l\u0131r',
+    'parent.howtoDesc': 'Ana sayfadaki k\u0131sa yard\u0131m kart\u0131n\u0131 g\u00f6ster.',
     'media.album': 'Kuran Yolculu\u011fum'
   }
 };
@@ -347,6 +371,7 @@ const DEFAULT_STATE = {
   },
   settings: {
     showMascot: true,
+    howtoDismissed: false,
     playWithScreenLocked: true,
     loopPage: false,
     defaultMode: 'memorization',
@@ -523,6 +548,7 @@ function showScreen(name) {
   if (name === 'settings') renderSettings();
   applyMascotVisibility();
   renderSourceInfo();
+  renderHowto();
 }
 
 /* ---------------- status labels ---------------- */
@@ -1952,10 +1978,35 @@ function toggleLang() {
   applyLang(false);
 }
 
+
+/* ---------------- HOW TO USE CARD (home cover) ---------------- */
+function renderHowto() {
+  const card = document.getElementById('howtoCard');
+  if (!card) return;
+  card.hidden = !!S.settings.howtoDismissed;
+}
+
+function closeHowto() {
+  S.settings.howtoDismissed = true;
+  save(true);
+  renderHowto();
+}
+
+function showHowto() {
+  S.settings.howtoDismissed = false;
+  save(true);
+  showScreen('home');
+  renderHowto();
+  const card = document.getElementById('howtoCard');
+  if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
 /* ---------------- actions ---------------- */
 function handleAction(act, el, ev) {
   switch (act) {
     case 'toggleLang': toggleLang(); break;
+    case 'closeHowto': closeHowto(); break;
+    case 'showHowto': showHowto(); break;
     case 'openParentPanel': showScreen('parentPanel'); break;
     case 'returnHome': stopPlaybackIfNeeded(); showScreen('home'); break;
     case 'returnToReader': showScreen('reader'); break;

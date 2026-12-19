@@ -133,6 +133,16 @@ select.input{padding-right:34px}
 .inline-error{color:var(--error);font-size:14px;margin-top:8px}
 .caption{font-size:14px;color:var(--muted);text-align:center;margin-top:16px;flex:0 0 auto}
 
+/* ---------- how-to card (home cover) ---------- */
+.howto-card{flex:0 0 auto}
+.howto-steps{margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.howto-steps li{font-size:15px;line-height:1.4}
+.howto-steps li::marker{color:var(--accent);font-weight:700}
+.howto-t{display:block;font-weight:700;color:var(--text);font-size:15px}
+.howto-d{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.howto-close{width:100%;flex:none}
+
+
 /* ---------- reader ---------- */
 .reader-bar{margin-bottom:2px}
 .page-heading{
