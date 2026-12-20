@@ -102,6 +102,13 @@ const I18N = {
     'surah.todo': 'Not started',
     'settings.title': 'Settings',
     'settings.showMascot': 'Show cat mascot',
+    'settings.readerMode': 'Reading style',
+    'settings.modeVerse': 'Verse mode (default)',
+    'settings.modePage': 'Full page (mushaf)',
+    'reader.modeAria': 'Reading style',
+    'reader.modePageToast': 'Full page mode',
+    'reader.modeVerseToast': 'Verse mode',
+    'reader.exitFullpage': 'Exit full page',
     'settings.screenLocked': 'Keep listening with screen locked',
     'settings.reciter': 'Reciter',
     'settings.sourceTitle': 'Mushaf and source information',
@@ -219,6 +226,13 @@ const I18N = {
     'surah.todo': 'Ba\u015flanmad\u0131',
     'settings.title': 'Ayarlar',
     'settings.showMascot': 'Kedi maskotunu g\u00f6ster',
+    'settings.readerMode': 'Okuma bi\u00e7imi',
+    'settings.modeVerse': 'Ayet modu (varsay\u0131lan)',
+    'settings.modePage': 'Tam sayfa (mushaf)',
+    'reader.modeAria': 'Okuma bi\u00e7imi',
+    'reader.modePageToast': 'Tam sayfa modu',
+    'reader.modeVerseToast': 'Ayet modu',
+    'reader.exitFullpage': 'Tam sayfadan \u00e7\u0131k',
     'settings.screenLocked': 'Ekran kilitliyken dinlemeye devam et',
     'settings.reciter': 'Okuyucu',
     'settings.sourceTitle': 'Mushaf ve kaynak bilgisi',
@@ -375,6 +389,7 @@ const DEFAULT_STATE = {
     playWithScreenLocked: true,
     loopPage: false,
     defaultMode: 'memorization',
+    readerMode: 'verse',   // 'verse' = focus card (default) | 'page' = full page mushaf
     repeatCount: 2,
     pauseSeconds: 8,
     maxSessionMinutes: 5
@@ -546,6 +561,7 @@ function showScreen(name) {
   if (name === 'plan') renderPlan();
   if (name === 'progress') renderProgress();
   if (name === 'settings') renderSettings();
+  if (name === 'reader') applyReaderMode();
   applyMascotVisibility();
   renderSourceInfo();
   renderHowto();
@@ -1114,6 +1130,38 @@ function paintAria(k, label) {
 }
 function cssEscape(s) { return String(s).replace(/"/g, '\\"'); }
 
+/* ---------------- READING STYLE (verse mode / full page) ----------------
+   Chief (2026-12-20): the reader offers two styles. 'verse' (default) keeps
+   the recitation focus card; 'page' shows the mushaf page full-screen with the
+   chrome (topbar, heading, player) hidden, keeping only a slim page nav.
+   Presentation only: no text, line break or page rule is touched (RULES R1). */
+function isFullPage() { return S.settings.readerMode === 'page'; }
+
+function applyReaderMode() {
+  const scr = $('#screen-reader');
+  if (!scr) return;
+  const fp = isFullPage();
+  scr.classList.toggle('reader-fp', fp);
+  const exit = scr.querySelector('.fp-exit');
+  if (exit) exit.hidden = !fp;
+  const sel = $('#setReaderMode');
+  if (sel) sel.value = fp ? 'page' : 'verse';
+  // a style change resizes the stage -> re-fit the page and re-evaluate the
+  // focus card (the verse card is suppressed in full-page mode)
+  updateFocusCard();
+  if (currentScreen === 'reader') {
+    requestAnimationFrame(() => fitPage(S.session.pageNumber));
+  }
+}
+
+function toggleReaderMode() {
+  S.settings.readerMode = isFullPage() ? 'verse' : 'page';
+  save(true);
+  applyReaderMode();
+  updatePlayerUI();
+  toast(isFullPage() ? t('reader.modePageToast') : t('reader.modeVerseToast'));
+}
+
 /* ---------------- FOCUS CARD (recitation) ----------------
    While a verse is being recited, that verse is shown alone on the stage in
    large type so it is easy to follow. Same text, read-only (RULES R1): the
@@ -1125,7 +1173,7 @@ function updateFocusCard() {
   if (!card) return;
   const st = S.session;
   const show = !!st.activeVerseId && (st.status === 'playing' || st.status === 'loading') &&
-               (currentScreen === 'reader');
+               (currentScreen === 'reader') && S.settings.readerMode !== 'page';
   const stage = card.closest('.page-stage');
   if (stage) stage.classList.toggle('focus-on', show);
   if (!show) {
@@ -1950,6 +1998,8 @@ function renderSettings() {
     const key = el.dataset.setting;
     if (el.type === 'checkbox') el.checked = !!S.settings[key];
   });
+  const rms = $('#setReaderMode');
+  if (rms) rms.value = isFullPage() ? 'page' : 'verse';
   const rs = $('#setReciter');
   if (rs) {
     rs.innerHTML = RECITERS.map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('');
@@ -2107,6 +2157,7 @@ function handleAction(act, el, ev) {
       else openPage(bm.page);
       break;
     }
+    case 'toggleReaderMode': toggleReaderMode(); break;
     case 'openSettings': showScreen('settings'); break;
   }
 }
@@ -2157,6 +2208,12 @@ document.addEventListener('change', e => {
   const sel = e.target.closest('[data-setting-select]');
   if (sel) {
     if (sel.dataset.settingSelect === 'reciterId') S.selectedReciterId = sel.value;
+    if (sel.dataset.settingSelect === 'readerMode') {
+      S.settings.readerMode = sel.value === 'page' ? 'page' : 'verse';
+      save(true);
+      applyReaderMode();
+      return;
+    }
     save();
     return;
   }
@@ -2233,6 +2290,7 @@ function boot() {
 
   applyLang(true);
   showScreen('home');
+  applyReaderMode();
   applyMascotVisibility();
 
   // service worker (works on HTTPS or localhost)
@@ -2254,7 +2312,9 @@ window.__app = {
   firstUnconfirmedFromStart,
   completedPageCount,
   verseInfo,
-  showScreen
+  showScreen,
+  applyReaderMode,
+  toggleReaderMode
 };
 
 })();

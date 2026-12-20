@@ -188,15 +188,19 @@ select.input{padding-right:34px}
 
 /* verse states — spec: default / selected / playing / recallPause / memorized */
 /* highlight on verse segments (.vseg) — a verse may span multiple lines */
+/* NOTE (2026-12-20): the highlight underline is an inset box-shadow, NOT a
+   border-bottom. A border added 2-3px to the .vseg box, which pushed the ink
+   past the line box and made fitPage's clip check (scrollHeight > clientHeight)
+   fire, shrinking the whole page to 10px. Shadows cost no layout. */
 .mline .vseg.v-selected{
   background:rgba(229,240,233,.55);
-  border-bottom:2px solid rgba(21,87,71,.55);
+  box-shadow:inset 0 -2px 0 rgba(21,87,71,.55);
   border-radius:4px;
   -webkit-box-decoration-break:clone;box-decoration-break:clone;
 }
 .mline .vseg.v-playing{
   background:rgba(229,240,233,.85);
-  border-bottom:3px solid var(--active-border);
+  box-shadow:inset 0 -3px 0 var(--active-border);
   border-radius:4px;
   -webkit-box-decoration-break:clone;box-decoration-break:clone;
 }
@@ -610,3 +614,27 @@ select.input{padding-right:34px}
 .srow.s-cur .snum,.srow.s-cur .scount,.srow.s-cur .scur{color:#D07A1E}
 .srow.s-todo{background:var(--surface);color:var(--muted)}
 .srow.s-todo .snum,.srow.s-todo .scount{color:#9AA79F}
+
+/* ---------- FULL PAGE (mushaf) READING STYLE ----------
+   Chief (2026-12-20): the reader can show the bare mushaf page — topbar,
+   heading, player and pagenav are hidden, the page gets the whole screen.
+   Only presentation: no text/line touch (RULES R1). A single floating button
+   brings the controls back. */
+#screen-reader.reader-fp{overflow:hidden}
+#screen-reader.reader-fp .topbar,
+#screen-reader.reader-fp .page-heading,
+#screen-reader.reader-fp .pagenav,
+#screen-reader.reader-fp .player{display:none}
+#screen-reader.reader-fp .page-stage{flex:1 1 auto;min-height:0}
+#screen-reader.reader-fp .mushaf-wrap{padding:0}
+#screen-reader.reader-fp .mushaf{border-radius:14px}
+.fp-exit{
+  position:fixed;right:12px;bottom:calc(12px + var(--safeb));z-index:20;
+  width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--border);background:rgba(255,252,246,.92);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.12);
+  opacity:.55;transition:opacity .15s;
+}
+.fp-exit:active{opacity:1}
+.fp-toggle:active{background:#F2EAE0}

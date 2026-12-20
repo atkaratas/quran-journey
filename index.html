@@ -66,6 +66,7 @@
   <header class="topbar reader-bar">
     <button class="icon-btn" data-action="returnHome" data-i18n-aria="reader.homeAria" aria-label="Home">‹</button>
     <button class="page-pill" data-action="openPageJump" id="readerPagePill">Page —</button>
+    <button class="icon-btn fp-toggle" data-action="toggleReaderMode" data-i18n-aria="reader.modeAria" aria-label="Reading style"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M15 20h5v-5"/><path d="M9 20H4v-5"/></svg></button>
     <button class="icon-btn" data-action="openProgress" data-i18n-aria="parent.progress" aria-label="Progress"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V11"/><path d="M12 19V5"/><path d="M19 19v-6"/></svg></button>
   </header>
 
@@ -95,6 +96,10 @@
     <div class="pnav-mid" id="pnavMid">—</div>
     <button class="pnav-btn" data-action="nextPage" data-i18n-aria="reader.nextAria" aria-label="Next page">›</button>
   </div>
+
+  <button class="fp-exit" data-action="toggleReaderMode" data-i18n-aria="reader.exitFullpage" aria-label="Exit full page" hidden>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M15 20v-5h5"/><path d="M9 20v-5H4"/></svg>
+  </button>
 
   <footer class="player" id="player">
     <div class="player-status" id="playerStatus" data-i18n="status.idle">Ready to listen</div>
@@ -227,6 +232,14 @@
       <span data-i18n="settings.screenLocked">Keep listening with screen locked</span>
       <input type="checkbox" data-setting="playWithScreenLocked">
     </label>
+
+    <div class="field">
+      <label class="field-label" for="setReaderMode" data-i18n="settings.readerMode">Reading style</label>
+      <select id="setReaderMode" class="input" data-setting-select="readerMode">
+        <option value="verse" data-i18n="settings.modeVerse">Verse mode (default)</option>
+        <option value="page" data-i18n="settings.modePage">Full page (mushaf)</option>
+      </select>
+    </div>
 
     <div class="field">
       <label class="field-label" for="setReciter" data-i18n="settings.reciter">Reciter</label>
