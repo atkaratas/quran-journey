@@ -9,15 +9,22 @@
       <stop offset="0" stop-color="#0A2A55" stop-opacity="0.55"/>
       <stop offset="1" stop-color="#0A2A55" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="gold" x1="0.15" y1="0" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#F9E4BF"/>
-      <stop offset="0.40" stop-color="#D7B07F"/>
-      <stop offset="0.62" stop-color="#A98456"/>
-      <stop offset="0.85" stop-color="#D7B07F"/>
-      <stop offset="1" stop-color="#F9E4BF"/>
+    <linearGradient id="silver" x1="0.10" y1="0" x2="0.90" y2="1">
+      <stop offset="0" stop-color="#FBFDFF"/>
+      <stop offset="0.34" stop-color="#D5DCE6"/>
+      <stop offset="0.58" stop-color="#8C97A6"/>
+      <stop offset="0.80" stop-color="#D5DCE6"/>
+      <stop offset="1" stop-color="#FBFDFF"/>
     </linearGradient>
+    <mask id="cres" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect x="0" y="0" width="1024" height="1024" fill="black"/>
+      <g transform="translate(512.00 512.00) scale(2097.152) translate(-0.48060 -0.50000)">
+        <circle cx="0.5" cy="0.5" r="0.25" fill="white"/>
+        <circle cx="0.5625" cy="0.5" r="0.2" fill="black"/>
+      </g>
+    </mask>
   </defs>
   <rect width="1024" height="1024" fill="url(#bg)"/>
   <rect width="1024" height="1024" fill="url(#glow)"/>
-  <polygon transform="translate(512 512) scale(1.000) translate(-512 -512)" points="77.9,-61.4 42.1,-8.8 -5.7,104.7 -29.6,206.0 -37.5,218.2 -61.4,360.0 -61.4,505.9 -37.5,574.8 -37.5,611.3 -1.7,684.2 2.3,704.5 38.1,757.2 50.1,797.7 157.6,923.3 185.5,947.7 281.0,1008.4 404.5,1065.2 436.3,1065.2 472.2,1081.4 512.0,1085.4 687.2,1081.4 747.0,1053.0 762.9,1053.0 834.6,1016.5 922.2,939.5 946.1,907.1 1037.7,818.0 1085.4,753.1 1069.5,757.2 993.8,822.0 962.0,834.2 890.3,842.3 711.1,838.2 683.2,822.0 659.3,826.1 631.5,813.9 603.6,813.9 571.7,801.8 523.9,797.7 504.0,785.5 480.1,781.5 444.3,753.1 384.6,736.9 285.0,664.0 257.1,631.6 229.3,615.3 185.5,570.8 117.8,477.6 50.1,343.8 30.2,258.7 18.2,234.4 18.2,153.3 30.2,88.5 50.1,39.9 50.1,15.6" fill="url(#gold)"/>
+  <rect width="1024" height="1024" fill="url(#silver)" mask="url(#cres)"/>
 </svg>
