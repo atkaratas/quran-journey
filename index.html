@@ -18,7 +18,10 @@
 <section id="screen-home" class="screen active" data-screen="home">
   <header class="topbar">
     <h1 class="topbar-title" data-i18n="app.title">Quran Journey</h1>
-    <button class="icon-btn lang-btn" id="langBtn" data-action="toggleLang" aria-label="Language">TR</button>
+    <span class="lang-wrap">
+      <select class="lang-select" id="langSelect" data-lang-select="app" data-i18n-aria="lang.label" aria-label="Language"></select>
+      <span class="lang-caret" aria-hidden="true">▾</span>
+    </span>
     <button class="icon-btn" data-action="openParentPanel" data-i18n-aria="parent.title" aria-label="Parent Panel">⚙</button>
   </header>
 
@@ -232,6 +235,10 @@
     <span class="topbar-spacer"></span>
   </header>
   <div class="form">
+    <div class="field">
+      <label class="field-label" for="setAppLang" data-i18n="lang.label">Language</label>
+      <select id="setAppLang" class="input" data-lang-select="app"></select>
+    </div>
     <label class="switch-row">
       <span data-i18n="settings.showMascot">Show cat mascot</span>
       <input type="checkbox" data-setting="showMascot">

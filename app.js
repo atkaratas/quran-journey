@@ -279,11 +279,56 @@ const I18N = {
 
 let LANG = 'en';
 
+/* ---- UI languages (20) ------------------------------------------------
+   Chief (2026-12-20): the home screen gets a real language dropdown instead
+   of the TR/EN toggle, and the meal follows it. English and Turkish stay
+   inline in I18N; the other 18 dictionaries live in i18n/<lang>.json
+   (tools/build-i18n.mjs) and are fetched on demand. Surah display names
+   come from i18n/surahs/<lang>.json (Turkish keeps its own name_tr list). */
+const UI_CODES = ['tr','en','de','fr','es','ru','az','id','ms','ur','fa','bn','hi','zh','pt','it','nl','sv','ja','ko'];
+const UI_DICTS = {};      // lang -> dictionary (fetched)
+const SURAH_NAMES = {};   // lang -> [114 display names] (fetched)
+let UI_LANGS = [];        // [{lang,name}] from i18n/index.json
+
 function t(key) {
-  const d = I18N[LANG] || I18N.en;
+  const d = UI_DICTS[LANG] || I18N[LANG];
   if (d && d[key] !== undefined) return d[key];
   if (I18N.en[key] !== undefined) return I18N.en[key];
   return key;
+}
+
+/* surah display name in the current UI language */
+function surahDisplay(n) {
+  const arr = SURAH_NAMES[LANG];
+  if (arr && arr[n - 1]) return arr[n - 1];
+  const s = SURAHS[n - 1];
+  return s ? s.name_tr : '';
+}
+function surahDisplayOfKey(k) {
+  return surahDisplay(parseInt(String(k).split(':')[0], 10));
+}
+
+function fetchJson(u) {
+  return fetch(u).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+}
+function ensureUiAssets(lang) {
+  const jobs = [];
+  if (lang !== 'en' && lang !== 'tr' && !UI_DICTS[lang]) {
+    jobs.push(fetchJson('i18n/' + lang + '.json')
+      .then(d => { UI_DICTS[lang] = (d && typeof d === 'object') ? d : {}; })
+      .catch(() => { UI_DICTS[lang] = {}; }));
+  }
+  if (lang !== 'tr' && !SURAH_NAMES[lang]) {
+    jobs.push(fetchJson('i18n/surahs/' + lang + '.json')
+      .then(a => { if (Array.isArray(a) && a.length === 114) SURAH_NAMES[lang] = a; })
+      .catch(() => {}));
+  }
+  return Promise.all(jobs);
+}
+function uiAssetsLoaded(lang) {
+  if (lang !== 'en' && lang !== 'tr' && !UI_DICTS[lang]) return false;
+  if (lang !== 'tr' && !SURAH_NAMES[lang]) return false;
+  return true;
 }
 function tf(key, vars) {
   let s = t(key);
@@ -292,11 +337,12 @@ function tf(key, vars) {
 }
 function detectLang() {
   const nav = String((typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage)) || 'en').toLowerCase();
-  return nav.indexOf('tr') === 0 ? 'tr' : 'en';
+  const code = nav.split(/[-_]/)[0];
+  return UI_CODES.indexOf(code) >= 0 ? code : 'en';
 }
 function resolvedLang() {
   const s = (typeof S !== 'undefined' && S) ? S.lang : null;
-  return (s === 'tr' || s === 'en') ? s : detectLang();
+  return (s && UI_CODES.indexOf(s) >= 0) ? s : detectLang();
 }
 /* translate every static [data-i18n] / [data-i18n-aria] / [data-i18n-ph] node */
 function applyStaticText() {
@@ -430,7 +476,7 @@ function load() {
     if (p.session) Object.assign(out.session, p.session);
     if (p.settings) Object.assign(out.settings, p.settings);
     if (p.selectedReciterId) out.selectedReciterId = p.selectedReciterId;
-    if (p.lang === 'tr' || p.lang === 'en') out.lang = p.lang;
+    if (p.lang && UI_CODES.indexOf(p.lang) >= 0) out.lang = p.lang;
     if (!Array.isArray(out.progress.confirmedVerseIds)) out.progress.confirmedVerseIds = [];
 
     // --- schema v1 -> v2: Madinah pages 1 and 2 are now ONE page 1 ---------
@@ -503,7 +549,7 @@ PAGES.forEach(pg => {
       id: k,
       surahNumber: parseInt(k.split(':')[0], 10),
       verseNumber: parseInt(k.split(':')[1], 10),
-      surahName: SURAHS[parseInt(k.split(':')[0], 10) - 1].name_tr,
+      surahName: surahDisplay(parseInt(k.split(':')[0], 10)),
       pageNumber: pg.p,
       arabicText: texts[n]
     };
@@ -537,7 +583,7 @@ function pageHeading(p) {
   const ss = pageSurahs(p);
   if (!ss.length) return tf('pageShort', { p: p });
   // list every surah on the page, not just the first and last
-  return ss.map(s => s.name_tr).join(' · ');
+  return ss.map(s => surahDisplay(s.n)).join(' · ');
 }
 
 /* ---------------- helpers ---------------- */
@@ -814,7 +860,7 @@ function wheelHint(p) {
   if (!h) return;
   const ss = pageSurahs(p);
   h.innerHTML = esc(tf('pageOf', { p: p, t: PAGE_COUNT })) +
-    (ss.length ? '<span class="wh-surah">' + esc(ss.map(s => s.name_tr).join(' · ')) + '</span>' : '');
+    (ss.length ? '<span class="wh-surah">' + esc(ss.map(s => surahDisplay(s.n)).join(' · ')) + '</span>' : '');
 }
 
 function buildWheel() {
@@ -901,7 +947,10 @@ let mealLangShown = null;
 function mealLang() {
   const pref = S.settings.mealLang || 'auto';
   if (pref !== 'auto') return pref;
-  return LANG === 'tr' ? 'tr' : 'en';
+  // 'auto' = the UI language when we have a translation for it, English otherwise
+  if (LANG === 'tr' || LANG === 'en') return LANG;
+  if (MEAL_LANGS.some(x => x.lang === LANG)) return LANG;
+  return 'en';
 }
 function mealMeta(lang) {
   return MEAL_LANGS.find(x => x.lang === lang) || { lang: lang, name: lang, dir: 'ltr' };
@@ -951,7 +1000,7 @@ function renderMeal(pageNum) {
       const surah = SURAHS[parseInt(v.k.split(':')[0], 10) - 1];
       rows.push(
         '<div class="meal-row" data-k="' + esc(v.k) + '">' +
-          '<div class="meal-ref">' + esc(surah ? surah.name_tr : '') + ' ' +
+          '<div class="meal-ref">' + esc(surah ? surahDisplay(surah.n) : '') + ' ' +
             esc(displayVerseNumber(v.k, vi ? vi.verseNumber : parseInt(v.k.split(':')[1], 10))) + '</div>' +
           '<div class="meal-txt" dir="' + (meta.dir || 'ltr') + '">' + esc(txt) + '</div>' +
         '</div>');
@@ -960,10 +1009,36 @@ function renderMeal(pageNum) {
       : '<div class="meal-note">' + esc(t('meal.error')) + '</div>';
     body.setAttribute('aria-label', t('meal.aria'));
     mealLangShown = null;
+    highlightMealRow();
   }).catch(() => {
     body.innerHTML = '<div class="meal-note">' + esc(t('meal.error')) + '</div>';
     mealLangShown = null;
   });
+}
+
+/* Chief (2026-12-20): while a verse is being recited, its translation row is
+   highlighted in the meal pane so the eye follows the recitation. Playing verse
+   wins over the selected one, exactly like the mushaf highlight. */
+function highlightMealRow() {
+  const body = $('#mealBody');
+  if (!body) return;
+  const st = S.session;
+  let key = null, cls = null;
+  if (st.activeVerseId && (st.status === 'playing' || st.status === 'loading')) { key = st.activeVerseId; cls = 'm-cur'; }
+  else if (st.selectedVerseId) { key = st.selectedVerseId; cls = 'm-sel'; }
+  let target = null;
+  Array.from(body.querySelectorAll('.meal-row')).forEach(row => {
+    const on = (row.dataset.k === key);
+    row.classList.toggle('m-cur', on && cls === 'm-cur');
+    row.classList.toggle('m-sel', on && cls === 'm-sel');
+    if (on) target = row;
+  });
+  if (target) {
+    const r = target.getBoundingClientRect(), br = body.getBoundingClientRect();
+    if (r.top < br.top || r.bottom > br.bottom) {
+      body.scrollTo({ top: body.scrollTop + (r.top - br.top) - 8, behavior: 'smooth' });
+    }
+  }
 }
 
 function fillMealLangSelect() {
@@ -977,6 +1052,19 @@ function fillMealLangSelect() {
     sel.innerHTML = opts.join('');
   }
   sel.value = S.settings.mealLang || 'auto';
+}
+
+/* the 20 UI languages offered in the dropdown (same set as the translations) */
+function loadUiLangs() {
+  fetchJson('i18n/index.json')
+    .then(list => {
+      UI_LANGS = Array.isArray(list) && list.length ? list : UI_CODES.map(c => ({ lang: c, name: c }));
+      fillLangSelects();
+    })
+    .catch(() => {
+      UI_LANGS = UI_CODES.map(c => ({ lang: c, name: c }));
+      fillLangSelects();
+    });
 }
 
 function initMeal() {
@@ -1234,6 +1322,7 @@ function applyVerseStates() {
   });
   updatePageStar();
   updateFocusCard();
+  highlightMealRow();
 }
 function paintVerse(k, cls) {
   $$('#mushaf [data-v="' + cssEscape(k) + '"]').forEach(el => el.classList.add(cls));
@@ -1347,7 +1436,7 @@ function updatePageNav() {
   const p = S.session.pageNumber;
   const pg = PAGES[p - 1];
   const ss = pageSurahs(p);
-  const surah = ss.map(s => s.name_tr).join(' · ');
+  const surah = ss.map(s => surahDisplay(s.n)).join(' · ');
   mid.textContent = p + ' / ' + PAGE_COUNT + (surah ? ' · ' + surah : '');
   const prev = document.querySelector('[data-action="prevPage"]');
   const next = document.querySelector('[data-action="nextPage"]');
@@ -1999,9 +2088,9 @@ function renderSurahList() {
     if (s.n === cur && st !== 'done') st = 'cur';
     const label = st === 'done' ? t('surah.done') : (st === 'part' || st === 'cur') ? t('surah.part') : t('surah.todo');
     html += '<button class="srow s-' + st + '" data-surah="' + s.n + '" aria-label="' +
-      esc(tf('surah.aria', { name: s.name_tr, label: label, c: c, t: total })) + '">' +
+      esc(tf('surah.aria', { name: surahDisplay(s.n), label: label, c: c, t: total })) + '">' +
       '<span class="snum">' + s.n + '</span>' +
-      '<span class="sname">' + esc(s.name_tr) + '</span>' +
+      '<span class="sname">' + esc(surahDisplay(s.n)) + '</span>' +
       '<span class="scount">' + c + '/' + total + '</span>' +
       (st === 'cur' ? '<span class="scur">▸</span>' : '') +
       '</button>';
@@ -2135,18 +2224,33 @@ function renderSourceInfo() {
 
 
 /* ---------------- LANGUAGE ---------------- */
-function renderLangBtn() {
-  const b = document.getElementById('langBtn');
-  if (!b) return;
-  // shows the language you would switch TO
-  b.textContent = LANG === 'tr' ? 'EN' : 'TR';
-  b.setAttribute('aria-label', t('lang.label'));
-  b.title = t('lang.label');
+function fillLangSelects() {
+  const opts = UI_LANGS.map(x => '<option value="' + esc(x.lang) + '">' + esc(x.name) + '</option>').join('');
+  $$('[data-lang-select="app"]').forEach(sel => {
+    if (!sel.options.length) sel.innerHTML = opts;
+    sel.value = LANG;
+  });
+}
+
+function renderLangBtn() { fillLangSelects(); }
+
+/* Chief (2026-12-20): picking a language from the dropdown switches the whole
+   app AND the translation (meal) — unless the user pinned a separate meal
+   language in Settings ('mealLang' != 'auto'). */
+function setAppLang(code) {
+  if (!code || UI_CODES.indexOf(code) === -1) return;
+  S.lang = code;
+  if (S.settings.mealLang !== 'auto') S.settings.mealLang = 'auto';
+  save(true);
+  ensureUiAssets(code).then(() => applyLang(false));
+  applyLang(false);
 }
 
 function applyLang(initial) {
   LANG = resolvedLang();
   document.documentElement.lang = LANG;
+  // UI direction stays ltr for the 18 LTR interface languages; ur/fa flip
+  document.documentElement.dir = (LANG === 'ur' || LANG === 'fa') ? 'rtl' : 'ltr';
   applyStaticText();
   renderLangBtn();
   if (initial) return;
@@ -2167,11 +2271,7 @@ function applyLang(initial) {
   fillMealLangSelect();
 }
 
-function toggleLang() {
-  S.lang = LANG === 'tr' ? 'en' : 'tr';
-  save(true);
-  applyLang(false);
-}
+function toggleLang() { setAppLang(LANG === 'tr' ? 'en' : 'tr'); }
 
 
 /* ---------------- HOW TO USE CARD (home cover) ---------------- */
@@ -2321,6 +2421,8 @@ document.addEventListener('click', e => {
 
 /* settings switches anywhere (settings screen + options sheet) */
 document.addEventListener('change', e => {
+  const lsel = e.target.closest('[data-lang-select="app"]');
+  if (lsel) { setAppLang(lsel.value); return; }
   const sw = e.target.closest('[data-setting]');
   if (sw && sw.type === 'checkbox') {
     S.settings[sw.dataset.setting] = sw.checked;
@@ -2411,6 +2513,7 @@ document.addEventListener('visibilitychange', () => {
 function boot() {
   pickCat();
   initMeal();
+  loadUiLangs();
   loadMascots();
   initMediaSession();
   // restore last page but do not autoplay
@@ -2419,10 +2522,15 @@ function boot() {
   S.session.status = 'idle';
   S.session.activeVerseId = null;
 
-  // keep current document language direction for UI
+  // the first language may need its dictionary (i18n/<lang>.json)
+  const first = resolvedLang();
   document.documentElement.dir = 'ltr';
-
   applyLang(true);
+  if (uiAssetsLoaded(first)) { startApp(); } else { ensureUiAssets(first).then(startApp); }
+}
+
+function startApp() {
+  applyLang(false);
   showScreen('home');
   applyReaderMode();
   applyMascotVisibility();
@@ -2450,6 +2558,8 @@ window.__app = {
   applyReaderMode,
   toggleReaderMode,
   renderMeal,
+  highlightMealRow,
+  setAppLang,
   loadMeal:
     function (l) { return loadMeal(l); }
 };

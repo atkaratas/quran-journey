@@ -29,6 +29,8 @@
   --touch:48px;
   --safet:env(safe-area-inset-top,0px);
   --safeb:env(safe-area-inset-bottom,0px);
+  --safel:env(safe-area-inset-left,0px);
+  --safer:env(safe-area-inset-right,0px);
   --ar-size:clamp(22px,6.6vw,36px);
   --ar-lh:1.95;
 }
@@ -72,10 +74,24 @@ body{
   transition:background .15s,transform .1s;
 }
 .icon-btn:active{background:#F2EAE0;transform:scale(.95)}
-.icon-btn.lang-btn{
-  font-size:13px;font-weight:700;letter-spacing:.5px;color:var(--primary);width:auto;
-  min-width:44px;padding:0 10px;flex:0 0 auto;
+/* language dropdown (Chief, 2026-12-20: was a TR/EN toggle, now the real picker) */
+.lang-wrap{position:relative;flex:0 0 auto;display:flex;align-items:center}
+.lang-select{
+  height:var(--touch);min-width:60px;max-width:104px;
+  padding:0 26px 0 10px;border:1px solid var(--border);border-radius:14px;
+  background:var(--surface);color:var(--primary);
+  font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:.2px;
+  cursor:pointer;outline:none;
+  -webkit-appearance:none;appearance:none;
+  text-overflow:ellipsis;
 }
+.lang-select:focus{border-color:var(--primary)}
+.lang-select:active{background:#F2EAE0}
+.lang-caret{
+  position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  font-size:10px;color:var(--muted);pointer-events:none;line-height:1;
+}
+html[dir="rtl"] .lang-caret{right:auto;left:9px}
 
 
 .page-pill{
@@ -625,7 +641,7 @@ select.input{padding-right:34px}
 #screen-reader.reader-fp{padding:0;overflow:hidden}
 #screen-reader.reader-fp .topbar,
 #screen-reader.reader-fp .page-heading{display:none}
-#screen-reader.reader-fp .page-stage{flex:1 1 auto;min-height:0;padding:calc(4px + var(--safet)) 0 0}
+#screen-reader.reader-fp .page-stage{flex:1 1 auto;min-height:0;padding:calc(4px + var(--safet)) var(--safer) 0 var(--safel)}
 #screen-reader.reader-fp .mushaf-wrap{padding:0}
 #screen-reader.reader-fp .mushaf{
   border:0;border-radius:0;min-height:100%;
@@ -633,7 +649,7 @@ select.input{padding-right:34px}
 }
 #screen-reader.reader-fp .fp-dock{
   display:flex;flex:0 0 auto;align-items:center;gap:6px;
-  padding:6px 8px calc(6px + var(--safeb));
+  padding:6px calc(8px + var(--safer)) calc(6px + var(--safeb)) calc(8px + var(--safel));
   background:var(--surface);border-top:1px solid var(--border);
 }
 #screen-reader.reader-fp .pagenav{margin:0;flex:0 0 auto;gap:4px}
@@ -673,12 +689,13 @@ select.input{padding-right:34px}
    exists in full-page + landscape; portrait keeps the plain page. */
 .meal-pane{display:none}
 @media (orientation:landscape){
-  #screen-reader.reader-fp .page-stage{gap:0}
+  #screen-reader.reader-fp .page-stage{gap:0;direction:ltr}
   #screen-reader.reader-fp .meal-pane{
-    display:flex;flex-direction:column;flex:0 0 46%;min-width:0;
+    display:flex;flex-direction:column;flex:0 0 44%;min-width:0;max-width:52%;
     border-right:1px solid var(--border);
     background:var(--surface);
-    padding:8px 10px 10px 14px;
+    /* iPhone in landscape: the notch sits on the left — keep the text clear of it */
+    padding:8px 10px 10px calc(14px + var(--safel));
     overflow:hidden;
   }
   #screen-reader.reader-fp .meal-pane[hidden]{display:none}
@@ -691,10 +708,18 @@ select.input{padding-right:34px}
   }
   .meal-head-title{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .meal-head-lang{font-size:11px;color:var(--muted);white-space:nowrap}
-  .meal-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:6px}
+  .meal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 0 2px}
   .meal-row{padding:0 0 7px;margin:0 0 7px;border-bottom:1px solid rgba(226,217,202,.6)}
   .meal-row:last-child{border-bottom:0}
-  .meal-ref{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+  .meal-ref{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.02em;unicode-bidi:plaintext}
   .meal-txt{font-size:13.5px;line-height:1.5;color:var(--text);margin-top:2px}
   .meal-note{font-size:12.5px;color:var(--muted);padding:6px 0}
+  /* the verse being recited lights up in the translation too */
+  .meal-row{border-radius:10px;padding:4px 8px 6px;margin:0 0 6px;transition:background .18s,box-shadow .18s}
+  .meal-row.m-cur{background:rgba(229,240,233,.85);box-shadow:inset 3px 0 0 var(--active-border)}
+  .meal-row.m-sel{background:rgba(229,240,233,.45)}
+  .meal-row.m-cur .meal-ref,.meal-row.m-sel .meal-ref{color:var(--primary)}
+  .meal-row.m-cur .meal-txt{color:#12352B;
+    -webkit-line-clamp:unset;line-clamp:unset}
 }
+html[dir="rtl"] .meal-row.m-cur{box-shadow:inset -3px 0 0 var(--active-border)}
