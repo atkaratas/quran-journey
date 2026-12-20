@@ -1142,8 +1142,6 @@ function applyReaderMode() {
   if (!scr) return;
   const fp = isFullPage();
   scr.classList.toggle('reader-fp', fp);
-  const exit = scr.querySelector('.fp-exit');
-  if (exit) exit.hidden = !fp;
   const sel = $('#setReaderMode');
   if (sel) sel.value = fp ? 'page' : 'verse';
   // a style change resizes the stage -> re-fit the page and re-evaluate the
@@ -2179,6 +2177,11 @@ document.addEventListener('click', e => {
   const vs = e.target.closest('[data-v]');
   if (vs && e.target.closest('#mushaf')) {
     const key = vs.dataset.v;
+    // Full-page (mushaf) mode: the page is for reading. A tap must NOT kill the
+    // recitation that is running — the control dock (page nav + loop/play/stop/
+    // memo) stays on screen to drive playback. So while audio is playing we
+    // ignore verse taps on the page instead of stopping (Chief, 2026-12-20).
+    if (S.settings.readerMode === 'page' && playbackActive) return;
     // tapping the number circle: stop playback first if needed, then toggle
     if (e.target.closest('.ayah')) {
       if (playbackActive) { selectVerse(key); return; }

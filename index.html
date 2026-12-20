@@ -91,15 +91,12 @@
     </div>
   </div>
 
+  <div class="fp-dock">
   <div class="pagenav">
     <button class="pnav-btn" data-action="prevPage" data-i18n-aria="reader.prevAria" aria-label="Previous page">‹</button>
     <div class="pnav-mid" id="pnavMid">—</div>
     <button class="pnav-btn" data-action="nextPage" data-i18n-aria="reader.nextAria" aria-label="Next page">›</button>
   </div>
-
-  <button class="fp-exit" data-action="toggleReaderMode" data-i18n-aria="reader.exitFullpage" aria-label="Exit full page" hidden>
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M15 20v-5h5"/><path d="M9 20v-5H4"/></svg>
-  </button>
 
   <footer class="player" id="player">
     <div class="player-status" id="playerStatus" data-i18n="status.idle">Ready to listen</div>
@@ -111,6 +108,10 @@
     </div>
     <div class="player-hint" id="playerHint"></div>
   </footer>
+  <button class="fp-exit" data-action="toggleReaderMode" data-i18n-aria="reader.exitFullpage" aria-label="Exit full page">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M15 20v-5h5"/><path d="M9 20v-5H4"/></svg>
+  </button>
+  </div>
 </section>
 
 <!-- ============ SESSION SUMMARY ============ -->

@@ -616,25 +616,53 @@ select.input{padding-right:34px}
 .srow.s-todo .snum,.srow.s-todo .scount{color:#9AA79F}
 
 /* ---------- FULL PAGE (mushaf) READING STYLE ----------
-   Chief (2026-12-20): the reader can show the bare mushaf page — topbar,
-   heading, player and pagenav are hidden, the page gets the whole screen.
-   Only presentation: no text/line touch (RULES R1). A single floating button
-   brings the controls back. */
-#screen-reader.reader-fp{overflow:hidden}
+   Chief (2026-12-20): the reader can show the bare mushaf page — the page is
+   full-bleed (no side padding, no card border) and the chrome is trimmed to a
+   slim control bar at the bottom (page nav + loop/play/stop/memo) so playback
+   can be driven without leaving the page. Only presentation: no text/line
+   touch (RULES R1). */
+.fp-dock{display:contents}
+#screen-reader.reader-fp{padding:0;overflow:hidden}
 #screen-reader.reader-fp .topbar,
-#screen-reader.reader-fp .page-heading,
-#screen-reader.reader-fp .pagenav,
-#screen-reader.reader-fp .player{display:none}
-#screen-reader.reader-fp .page-stage{flex:1 1 auto;min-height:0}
+#screen-reader.reader-fp .page-heading{display:none}
+#screen-reader.reader-fp .page-stage{flex:1 1 auto;min-height:0;padding:calc(4px + var(--safet)) 0 0}
 #screen-reader.reader-fp .mushaf-wrap{padding:0}
-#screen-reader.reader-fp .mushaf{border-radius:14px}
-.fp-exit{
-  position:fixed;right:12px;bottom:calc(12px + var(--safeb));z-index:20;
-  width:44px;height:44px;border-radius:50%;
-  border:1px solid var(--border);background:rgba(255,252,246,.92);color:var(--muted);
-  display:flex;align-items:center;justify-content:center;cursor:pointer;
-  box-shadow:0 3px 10px rgba(0,0,0,.12);
-  opacity:.55;transition:opacity .15s;
+#screen-reader.reader-fp .mushaf{
+  border:0;border-radius:0;min-height:100%;
+  padding:10px 10px 14px;
 }
-.fp-exit:active{opacity:1}
+#screen-reader.reader-fp .fp-dock{
+  display:flex;flex:0 0 auto;align-items:center;gap:6px;
+  padding:6px 8px calc(6px + var(--safeb));
+  background:var(--surface);border-top:1px solid var(--border);
+}
+#screen-reader.reader-fp .pagenav{margin:0;flex:0 0 auto;gap:4px}
+#screen-reader.reader-fp .pnav-btn{width:40px;height:40px;flex:0 0 40px;border-radius:12px;font-size:20px}
+#screen-reader.reader-fp .pnav-mid{display:none}
+#screen-reader.reader-fp .player{
+  flex:1 1 auto;display:flex;align-items:center;justify-content:flex-end;
+  margin:0;padding:0;border:0;background:none;min-width:0;
+}
+#screen-reader.reader-fp .player-status,
+#screen-reader.reader-fp .player-hint{display:none}
+#screen-reader.reader-fp .player-controls{margin:0;gap:8px}
+#screen-reader.reader-fp .pbtn{width:40px;height:40px;font-size:16px}
+#screen-reader.reader-fp .pbtn-play{width:46px;height:46px;font-size:19px}
+.fp-exit{display:none}
+#screen-reader.reader-fp .fp-exit{
+  display:flex;flex:0 0 auto;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:12px;margin-left:2px;
+  border:1px solid var(--border);background:var(--background);color:var(--muted);
+  cursor:pointer;font-family:inherit;
+}
+#screen-reader.reader-fp .fp-exit:active{background:#EFE6D8}
 .fp-toggle:active{background:#F2EAE0}
+/* narrow phones: shrink the dock so page-nav + controls + exit all fit */
+@media (max-width:370px){
+  #screen-reader.reader-fp .pbtn{width:36px;height:36px;font-size:15px}
+  #screen-reader.reader-fp .pbtn-play{width:42px;height:42px;font-size:18px}
+  #screen-reader.reader-fp .pnav-btn{width:36px;height:36px;flex:0 0 36px}
+  #screen-reader.reader-fp .fp-exit{width:36px;height:36px}
+  #screen-reader.reader-fp .player-controls{gap:5px}
+  #screen-reader.reader-fp .fp-dock{gap:4px;padding-left:6px;padding-right:6px}
+}
