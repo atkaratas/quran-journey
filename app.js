@@ -103,6 +103,12 @@ const I18N = {
     'settings.title': 'Settings',
     'settings.showMascot': 'Show cat mascot',
     'settings.readerMode': 'Reading style',
+    'settings.mealLang': 'Translation language',
+    'settings.mealAuto': 'Same as app language',
+    'meal.title': 'Translation',
+    'meal.loading': 'Loading translation\u2026',
+    'meal.error': 'Translation could not load',
+    'meal.aria': 'Translation of this page',
     'settings.modeVerse': 'Verse mode (default)',
     'settings.modePage': 'Full page (mushaf)',
     'reader.modeAria': 'Reading style',
@@ -227,6 +233,12 @@ const I18N = {
     'settings.title': 'Ayarlar',
     'settings.showMascot': 'Kedi maskotunu g\u00f6ster',
     'settings.readerMode': 'Okuma bi\u00e7imi',
+    'settings.mealLang': 'Meal dili',
+    'settings.mealAuto': 'Uygulama diliyle ayn\u0131',
+    'meal.title': 'Meal',
+    'meal.loading': 'Meal y\u00fckleniyor\u2026',
+    'meal.error': 'Meal y\u00fcklenemedi',
+    'meal.aria': 'Bu sayfan\u0131n meali',
     'settings.modeVerse': 'Ayet modu (varsay\u0131lan)',
     'settings.modePage': 'Tam sayfa (mushaf)',
     'reader.modeAria': 'Okuma bi\u00e7imi',
@@ -390,6 +402,7 @@ const DEFAULT_STATE = {
     loopPage: false,
     defaultMode: 'memorization',
     readerMode: 'verse',   // 'verse' = focus card (default) | 'page' = full page mushaf
+    mealLang: 'auto',      // 'auto' = follow the app language, or an explicit translation code
     repeatCount: 2,
     pauseSeconds: 8,
     maxSessionMinutes: 5
@@ -873,6 +886,106 @@ function initWheel() {
   });
 }
 
+/* ---------------- MEAL (translation pane, landscape full-page) ----------------
+   Chief (2026-12-20): in mushaf (full-page) mode, turning the phone sideways
+   shows the translation of the page in the empty half of the screen. The
+   language follows the app language, or the language picked in Settings.
+   Files: translations/<lang>.json  {"1:1": "..."} — built by
+   tools/build-translations.py from alquran.cloud (tr = Diyanet).
+   The Quran text is never touched; this only READS verse keys. */
+let MEAL_LANGS = [];        // from translations/index.json
+const mealCache = {};       // lang -> { "1:1": "..." }
+const mealPending = {};     // lang -> Promise
+let mealLangShown = null;
+
+function mealLang() {
+  const pref = S.settings.mealLang || 'auto';
+  if (pref !== 'auto') return pref;
+  return LANG === 'tr' ? 'tr' : 'en';
+}
+function mealMeta(lang) {
+  return MEAL_LANGS.find(x => x.lang === lang) || { lang: lang, name: lang, dir: 'ltr' };
+}
+function loadMeal(lang) {
+  if (mealCache[lang]) return Promise.resolve(mealCache[lang]);
+  if (mealPending[lang]) return mealPending[lang];
+  mealPending[lang] = fetch('translations/' + lang + '.json')
+    .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(m => { mealCache[lang] = m; mealPending[lang] = null; return m; })
+    .catch(e => { mealPending[lang] = null; throw e; });
+  return mealPending[lang];
+}
+
+function renderMeal(pageNum) {
+  const pane = $('#mealPane');
+  if (!pane) return;
+  const lang = mealLang();
+  const pg = PAGES[pageNum - 1];
+  const body = $('#mealBody');
+
+  // the pane is only visible in full-page + landscape (CSS decides); skip work
+  // when it is hidden so portrait scrolling stays free.
+  const visible = currentScreen === 'reader' && isFullPage() &&
+                  window.matchMedia('(orientation: landscape)').matches;
+  if (!visible) { pane.hidden = true; return; }
+  pane.hidden = false;
+
+  const head = $('#mealHeadTitle'), hl = $('#mealHeadLang');
+  if (head) head.textContent = tf('pageShort', { p: pageNum });
+  const meta = mealMeta(lang);
+  if (hl) hl.textContent = meta.name;
+
+  if (mealLangShown !== lang) {
+    mealLangShown = lang;
+    body.innerHTML = '<div class="meal-note">' + esc(t('meal.loading')) + '</div>';
+  }
+  loadMeal(lang).then(m => {
+    // the user may have flipped back / changed page while the file loaded
+    if (currentScreen !== 'reader' || !isFullPage()) return;
+    if (mealLang() !== lang || S.session.pageNumber !== pageNum) return;
+    const rows = [];
+    pg.v.forEach(v => {
+      const txt = m[v.k];
+      if (txt === undefined) return;
+      const vi = verseInfo(v.k);
+      const surah = SURAHS[parseInt(v.k.split(':')[0], 10) - 1];
+      rows.push(
+        '<div class="meal-row" data-k="' + esc(v.k) + '">' +
+          '<div class="meal-ref">' + esc(surah ? surah.name_tr : '') + ' ' +
+            esc(displayVerseNumber(v.k, vi ? vi.verseNumber : parseInt(v.k.split(':')[1], 10))) + '</div>' +
+          '<div class="meal-txt" dir="' + (meta.dir || 'ltr') + '">' + esc(txt) + '</div>' +
+        '</div>');
+    });
+    body.innerHTML = rows.length ? rows.join('')
+      : '<div class="meal-note">' + esc(t('meal.error')) + '</div>';
+    body.setAttribute('aria-label', t('meal.aria'));
+    mealLangShown = null;
+  }).catch(() => {
+    body.innerHTML = '<div class="meal-note">' + esc(t('meal.error')) + '</div>';
+    mealLangShown = null;
+  });
+}
+
+function fillMealLangSelect() {
+  const sel = $('#setMealLang');
+  if (!sel) return;
+  if (!sel.options.length) {
+    const opts = ['<option value="auto">' + esc(t('settings.mealAuto')) + '</option>'];
+    MEAL_LANGS.forEach(x => {
+      opts.push('<option value="' + esc(x.lang) + '">' + esc(x.name) + ' \u00b7 ' + esc(x.author || '') + '</option>');
+    });
+    sel.innerHTML = opts.join('');
+  }
+  sel.value = S.settings.mealLang || 'auto';
+}
+
+function initMeal() {
+  fetch('translations/index.json')
+    .then(r => r.json())
+    .then(list => { MEAL_LANGS = Array.isArray(list) ? list : []; fillMealLangSelect(); })
+    .catch(() => { MEAL_LANGS = []; });
+}
+
 /* ---------------- READER: mushaf render ---------------- */
 function renderMushaf(pageNum) {
   const pg = PAGES[pageNum - 1];
@@ -1031,7 +1144,7 @@ function fitPage(pageNum) {
   //    air sits between the lines is decided afterwards (step 2), so the page
   //    ends up filled edge to edge instead of half empty.
   let guard = 0;
-  while ((overflow() > 1 || tooTall() || clippedLines() > 0) && size > 10 && guard < 90) {
+  while ((overflow() > 1 || tooTall() || clippedLines() > 0) && size > 7 && guard < 120) {
     size -= 0.5; guard++;
     lh = lhFloor(size);
     el.style.setProperty('--ar-size', size + 'px');
@@ -1147,6 +1260,7 @@ function applyReaderMode() {
   // a style change resizes the stage -> re-fit the page and re-evaluate the
   // focus card (the verse card is suppressed in full-page mode)
   updateFocusCard();
+  renderMeal(S.session.pageNumber);
   if (currentScreen === 'reader') {
     requestAnimationFrame(() => fitPage(S.session.pageNumber));
   }
@@ -1415,6 +1529,7 @@ function openPage(pageNumber, opts) {
   $('#readerHeading').textContent = pageHeading(p);
   updatePageNav();
   renderMushaf(p);
+  renderMeal(p);
   applyVerseStates();
   updateTranslationCard();
   updatePlayerUI();
@@ -1544,6 +1659,7 @@ function refreshReaderPage(p) {
   $('#readerHeading').textContent = pageHeading(p);
   updatePageNav();
   renderMushaf(p);
+  renderMeal(p);
   updateRibbon();
 }
 
@@ -1996,6 +2112,7 @@ function renderSettings() {
     const key = el.dataset.setting;
     if (el.type === 'checkbox') el.checked = !!S.settings[key];
   });
+  fillMealLangSelect();
   const rms = $('#setReaderMode');
   if (rms) rms.value = isFullPage() ? 'page' : 'verse';
   const rs = $('#setReciter');
@@ -2044,7 +2161,10 @@ function applyLang(initial) {
     $('#readerHeading').textContent = pageHeading(S.session.pageNumber);
     updatePageNav();
     applyVerseStates();
+    mealLangShown = null;
+    renderMeal(S.session.pageNumber);
   }
+  fillMealLangSelect();
 }
 
 function toggleLang() {
@@ -2217,6 +2337,13 @@ document.addEventListener('change', e => {
       applyReaderMode();
       return;
     }
+    if (sel.dataset.settingSelect === 'mealLang') {
+      S.settings.mealLang = sel.value || 'auto';
+      save(true);
+      mealLangShown = null;
+      renderMeal(S.session.pageNumber);
+      return;
+    }
     save();
     return;
   }
@@ -2242,7 +2369,10 @@ $('#sheetBackdrop').addEventListener('click', closeSheets);
 initWheel();
 
 window.addEventListener('resize', () => {
-  if (currentScreen === 'reader') fitPage(S.session.pageNumber);
+  if (currentScreen === 'reader') { fitPage(S.session.pageNumber); renderMeal(S.session.pageNumber); }
+});
+window.addEventListener('orientationchange', () => {
+  if (currentScreen === 'reader') setTimeout(() => { fitPage(S.session.pageNumber); renderMeal(S.session.pageNumber); }, 120);
 });
 
 /* the wrap also changes size without a window resize: the player grows when the
@@ -2280,6 +2410,7 @@ document.addEventListener('visibilitychange', () => {
 /* ---------------- boot ---------------- */
 function boot() {
   pickCat();
+  initMeal();
   loadMascots();
   initMediaSession();
   // restore last page but do not autoplay
@@ -2317,7 +2448,10 @@ window.__app = {
   verseInfo,
   showScreen,
   applyReaderMode,
-  toggleReaderMode
+  toggleReaderMode,
+  renderMeal,
+  loadMeal:
+    function (l) { return loadMeal(l); }
 };
 
 })();

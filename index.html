@@ -73,6 +73,13 @@
   <div class="page-heading" id="readerHeading">—</div>
 
   <div class="page-stage">
+    <aside class="meal-pane" id="mealPane" hidden>
+      <div class="meal-head">
+        <span class="meal-head-title" id="mealHeadTitle"></span>
+        <span class="meal-head-lang" id="mealHeadLang"></span>
+      </div>
+      <div class="meal-body" id="mealBody"></div>
+    </aside>
     <div class="mushaf-wrap">
       <div class="mushaf" id="mushaf" dir="rtl"></div>
     </div>
@@ -240,6 +247,11 @@
         <option value="verse" data-i18n="settings.modeVerse">Verse mode (default)</option>
         <option value="page" data-i18n="settings.modePage">Full page (mushaf)</option>
       </select>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="setMealLang" data-i18n="settings.mealLang">Translation language</label>
+      <select id="setMealLang" class="input" data-setting-select="mealLang"></select>
     </div>
 
     <div class="field">

@@ -1,0 +1,182 @@
+[
+ {
+  "lang": "tr",
+  "name": "Türkçe",
+  "edition": "tr.diyanet",
+  "author": "Diyanet İşleri Başkanlığı",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1042311
+ },
+ {
+  "lang": "en",
+  "name": "English",
+  "edition": "en.sahih",
+  "author": "Saheeh International",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 926095
+ },
+ {
+  "lang": "de",
+  "name": "Deutsch",
+  "edition": "de.bubenheim",
+  "author": "Bubenheim & Elyas",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1009615
+ },
+ {
+  "lang": "fr",
+  "name": "Français",
+  "edition": "fr.hamidullah",
+  "author": "Muhammad Hamidullah",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 972724
+ },
+ {
+  "lang": "es",
+  "name": "Español",
+  "edition": "es.garcia",
+  "author": "Sheikh Isa Garcia",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 953998
+ },
+ {
+  "lang": "ru",
+  "name": "Русский",
+  "edition": "ru.kuliev",
+  "author": "Elmir Kuliev",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1478974
+ },
+ {
+  "lang": "az",
+  "name": "Azərbaycan",
+  "edition": "az.mammadaliyev",
+  "author": "Məmmədəliyev & Bünyadov",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1384905
+ },
+ {
+  "lang": "id",
+  "name": "Bahasa Indonesia",
+  "edition": "id.indonesian",
+  "author": "Kementerian Agama",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1187410
+ },
+ {
+  "lang": "ms",
+  "name": "Bahasa Melayu",
+  "edition": "ms.basmeih",
+  "author": "Abdullah Muhammad Basmeih",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1517408
+ },
+ {
+  "lang": "ur",
+  "name": "اردو",
+  "edition": "ur.jalandhry",
+  "author": "Fateh Muhammad Jalandhry",
+  "dir": "rtl",
+  "ayahs": 6236,
+  "bytes": 1474992
+ },
+ {
+  "lang": "fa",
+  "name": "فارسی",
+  "edition": "fa.fooladvand",
+  "author": "Fouladvand",
+  "dir": "rtl",
+  "ayahs": 6236,
+  "bytes": 1363773
+ },
+ {
+  "lang": "bn",
+  "name": "বাংলা",
+  "edition": "bn.bengali",
+  "author": "Muhiuddin Khan",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 2182146
+ },
+ {
+  "lang": "hi",
+  "name": "हिन्दी",
+  "edition": "hi.farooq",
+  "author": "Farooq Khan & Ahmed",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 2205916
+ },
+ {
+  "lang": "zh",
+  "name": "中文",
+  "edition": "zh.jian",
+  "author": "Ma Jian",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 790218
+ },
+ {
+  "lang": "pt",
+  "name": "Português",
+  "edition": "pt.elhayek",
+  "author": "El-Hayek",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 876413
+ },
+ {
+  "lang": "it",
+  "name": "Italiano",
+  "edition": "it.piccardo",
+  "author": "Hamza Roberto Piccardo",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 872858
+ },
+ {
+  "lang": "nl",
+  "name": "Nederlands",
+  "edition": "nl.siregar",
+  "author": "Sofian S. Siregar",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1005146
+ },
+ {
+  "lang": "sv",
+  "name": "Svenska",
+  "edition": "sv.bernstrom",
+  "author": "Knut Bernström",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1053382
+ },
+ {
+  "lang": "ja",
+  "name": "日本語",
+  "edition": "ja.japanese",
+  "author": "Japanese",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1284567
+ },
+ {
+  "lang": "ko",
+  "name": "한국어",
+  "edition": "ko.korean",
+  "author": "Korean",
+  "dir": "ltr",
+  "ayahs": 6236,
+  "bytes": 1104525
+ }
+]
