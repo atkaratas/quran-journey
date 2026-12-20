@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kur'an Yolculuğum — ücretsiz, reklamsız, çevrimdışı ezber uygulaması</title>
+<meta name="description" content="6 yaşındaki bir çocuk için yazılmış, ücretsiz ve reklamsız Kur'an dinleme + ezber uygulaması. 603 sayfa Medine mushafı, 20 dilde meal, 6.236 ayet takibi, çevrimdışı çalışır.">
+<meta name="theme-color" content="#FBF7EF">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="canonical" href="https://atkaratas.github.io/quran-journey/landing.html">
+<style>
+@font-face{font-family:'AmiriQuran';src:url('fonts/amiri-quran-ar.woff2') format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+08E3-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;
+  font-display:swap}
+:root{
+  --bg:#FBF7EF; --surface:#FFFCF6; --primary:#155747; --primary-soft:#E5F0E9;
+  --text:#1D2B26; --muted:#53635B; --border:#E2D9CA; --accent:#A97C36;
+  --shadow:0 1px 2px rgba(29,43,38,.05), 0 12px 32px -12px rgba(29,43,38,.16);
+  --pad:clamp(18px,4vw,32px);
+  --maxw:1080px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.ar{font-family:'AmiriQuran',serif;direction:rtl;line-height:2}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(251,247,239,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(226,217,202,.7)}
+.nav{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;letter-spacing:-.2px}
+.brand img{width:30px;height:30px;border-radius:9px}
+.nav-links{margin-left:auto;display:flex;align-items:center;gap:6px}
+.nav-links a{display:none;padding:8px 11px;border-radius:10px;text-decoration:none;color:var(--muted);
+  font-size:14px;font-weight:600}
+.nav-links a:hover{background:var(--primary-soft);color:var(--primary)}
+@media(min-width:820px){.nav-links a{display:block}}
+.langsw{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:2px}
+.langsw button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);
+  padding:6px 12px;border-radius:99px;cursor:pointer}
+.langsw button[aria-pressed="true"]{background:var(--primary);color:#fff}
+
+/* ---------- hero ---------- */
+.hero{display:grid;gap:34px;align-items:center;padding:clamp(36px,6vw,76px) 0 clamp(28px,4vw,48px)}
+@media(min-width:900px){.hero{grid-template-columns:1.05fr .95fr;gap:48px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 16px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--accent);display:block}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,6.2vw,58px);line-height:1.06;
+  letter-spacing:-.02em;margin:0 0 18px}
+h1 em{font-style:italic;color:var(--primary)}
+.lede{font-size:clamp(16.5px,1.7vw,19px);color:var(--muted);max-width:53ch;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;font-size:16px;
+  padding:14px 22px;border-radius:15px;border:1px solid transparent;transition:transform .15s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:#0f4237}
+.btn-ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.fineprint{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted);padding:0;margin:0;list-style:none}
+.fineprint li{display:flex;align-items:center;gap:6px}
+.fineprint li::before{content:"✓";color:var(--primary);font-weight:800}
+
+/* hero art: phone + paper card */
+.hero-art{position:relative;display:flex;justify-content:center}
+.phone{position:relative;width:min(300px,74vw);border-radius:34px;background:#141b18;padding:9px;
+  box-shadow:0 30px 60px -24px rgba(21,87,71,.45),0 2px 6px rgba(0,0,0,.08);transform:rotate(-1.5deg)}
+.phone img{border-radius:26px;width:100%}
+.paper{position:absolute;right:clamp(-6px,1vw,6px);bottom:-26px;width:min(250px,56vw);
+  background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 16px;
+  box-shadow:var(--shadow);transform:rotate(2.4deg)}
+.paper .k{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.paper .t{font-size:14.5px;font-weight:650;margin-top:4px}
+.paper .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* ---------- sections ---------- */
+section{padding:clamp(40px,6vw,68px) 0}
+.sec-head{max-width:64ch;margin-bottom:30px}
+.kicker{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3.6vw,38px);line-height:1.12;
+  letter-spacing:-.015em;margin:0 0 12px}
+.sec-head p{color:var(--muted);margin:0;font-size:17px}
+
+.features{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.feat{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px 22px 20px;
+  transition:transform .18s,box-shadow .18s}
+.feat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.feat .ic{width:38px;height:38px;border-radius:12px;background:var(--primary-soft);color:var(--primary);
+  display:grid;place-items:center;margin-bottom:14px}
+.feat h3{margin:0 0 6px;font-size:17.5px;letter-spacing:-.01em}
+.feat p{margin:0;color:var(--muted);font-size:15px}
+.feat .tag{display:inline-block;margin-top:12px;font-size:11.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--primary);background:var(--primary-soft);padding:4px 9px;border-radius:8px}
+
+/* steps */
+.steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:0;padding:0;list-style:none}
+.step{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px 22px 20px}
+.step::before{counter-increment:s;content:counter(s);font-family:var(--serif);font-size:40px;line-height:1;
+  color:var(--accent);opacity:.35;position:absolute;top:14px;right:18px}
+.step h3{margin:0 0 6px;font-size:17px;padding-right:44px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+
+/* screens strip */
+.shots{display:grid;gap:16px;grid-template-columns:repeat(2,1fr);align-items:start}
+@media(min-width:760px){.shots{grid-template-columns:repeat(4,1fr)}}
+.shot{margin:0}
+.shot img{border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow);background:var(--surface)}
+.shot figcaption{font-size:13px;color:var(--muted);margin-top:9px;text-align:center}
+.shot-wide{grid-column:1/-1;margin-top:6px}
+.shot-wide img{border-radius:20px}
+
+/* sources + privacy: two cards */
+.two{display:grid;gap:16px}
+@media(min-width:860px){.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:26px}
+.card h3{font-family:var(--serif);font-size:22px;margin:0 0 6px;font-weight:600}
+.card p{margin:0 0 16px;color:var(--muted);font-size:15.5px}
+.src{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.src li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14.5px;
+  padding-bottom:9px;border-bottom:1px dashed var(--border)}
+.src li:last-child{border-bottom:0;padding-bottom:0}
+.src b{font-weight:700;min-width:118px;color:var(--text)}
+.src span{color:var(--muted);flex:1;min-width:150px}
+.src a{color:var(--primary);font-weight:650;text-decoration:none;border-bottom:1px solid rgba(21,87,71,.3)}
+.src a:hover{border-bottom-color:var(--primary)}
+.src .lic{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.02em}
+
+/* final cta */
+.final{background:var(--primary);color:#fff;border-radius:28px;padding:clamp(28px,5vw,52px);
+  display:grid;gap:20px;align-items:center;justify-items:start}
+@media(min-width:820px){.final{grid-template-columns:1fr auto;justify-items:start}}
+.final h2{color:#fff;margin:0 0 8px}
+.final p{color:rgba(255,255,255,.82);margin:0;max-width:56ch}
+.final .btn{background:#fff;color:var(--primary)}
+.final .btn:hover{background:#F1F7F3}
+.final .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.arab{font-family:'AmiriQuran',serif;direction:rtl;font-size:clamp(22px,3vw,30px);color:#fff;opacity:.85}
+
+footer{padding:34px 0 44px;color:var(--muted);font-size:13.5px}
+footer .row{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--primary)}
+
+/* language switching: html[data-lang] hides the other dict */
+html[data-lang="tr"] [data-en]{display:none !important}
+html[data-lang="en"] [data-tr]{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img src="icon-192.png" alt="" width="30" height="30">
+      <span data-tr>Kur'an Yolculuğum</span><span data-en>Quran Journey</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features" data-tr>Özellikler</a><a href="#features" data-en>Features</a>
+      <a href="#how" data-tr>Nasıl kullanılır</a><a href="#how" data-en>How to use</a>
+      <a href="#sources" data-tr>Kaynaklar</a><a href="#sources" data-en>Sources</a>
+      <a href="index.html" data-tr>Uygulamayı aç</a><a href="index.html" data-en>Open the app</a>
+      <span class="langsw" role="group" aria-label="Language / Dil">
+        <button type="button" data-setlang="tr" aria-pressed="true">TR</button>
+        <button type="button" data-setlang="en" aria-pressed="false">EN</button>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" style="padding-top:clamp(30px,5vw,60px)">
+    <div>
+      <p class="eyebrow"><span data-tr>Ücretsiz · Reklamsız · Hesapsız</span><span data-en>Free · No ads · No account</span></p>
+      <h1 data-tr>Kızım için yazdım,<br><em>herkese açık.</em></h1>
+      <h1 data-en>Written for my daughter,<br><em>open to everyone.</em></h1>
+      <p class="lede" data-tr>Altı yaşındaki bir çocuğun her gece dinleyerek Kur'an ezberlemesi için yapılmış bir uygulama. 603 sayfa Medine mushafı, 6.236 ayetin tek tek takibi, 20 dilde meal, tek ödülü yeşil yıldız. Sunucu yok, reklam yok, takip yok — ilerleme sadece senin cihazında kalır.</p>
+      <p class="lede" data-en>An app built so a six-year-old can memorize the Qur'an by listening every evening. 603-page Madinah mushaf, verse-by-verse tracking over all 6,236 verses, translation in 20 languages, and one green star as the only reward. No server, no ads, no tracking — the progress record stays on your own device.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="index.html">
+          <span data-tr>Uygulamayı aç</span><span data-en>Open the app</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="btn btn-ghost" href="#how"><span data-tr>Nasıl kullanılır?</span><span data-en>How does it work?</span></a>
+      </div>
+      <ul class="fineprint">
+        <li data-tr>Kurulum yok, tarayıcıda çalışır</li><li data-en>No install, runs in the browser</li>
+        <li data-tr>İnternet olmadan da açılır</li><li data-en>Works offline once opened</li>
+        <li data-tr>Kayıt/üyelik istemez</li><li data-en>No sign-up</li>
+      </ul>
+    </div>
+    <div class="hero-art">
+      <div class="phone"><img src="landing/home.webp" width="561" height="1215" alt="Uygulamanın ana ekranı" loading="eager"></div>
+      <div class="paper" aria-hidden="true">
+        <div class="k" data-tr>Bu gece</div><div class="k" data-en>Tonight</div>
+        <div class="t" data-tr>Bakara, sayfa 4</div><div class="t" data-en>Al-Baqarah, page 4</div>
+        <div class="s" data-tr>12 ayet ezberlendi · 1 yıldız</div><div class="s" data-en>12 verses memorized · 1 star</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section id="features">
+    <div class="sec-head">
+      <p class="kicker" data-tr>Özellikler</p><p class="kicker" data-en>Features</p>
+      <h2 data-tr>Bir çocuğun gerçekten kullanabileceği kadar sade.</h2>
+      <h2 data-en>Simple enough that a child can actually use it.</h2>
+      <p data-tr>Her ekran tek bir iş yapar. Süs yok, sayaç yok, ödül ekonomisi yok — sadece dinle, ezberle, yıldızı al.</p>
+      <p data-en>Every screen does one job. No clutter, no counters, no reward economy — just listen, memorize, earn the star.</p>
+    </div>
+
+    <div class="features">
+      <article class="feat">
+        <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/><path d="M10 9h4M10 13h4"/></svg></div>
+        <h3 data-tr>Medine mushafı, sayfa sayfa</h3><h3 data-en>Madinah mushaf, page by page</h3>
+        <p data-tr>603 sayfalık gerçek mushaf düzeni. Satır sonları ve kelime sırası orijinal; sadece punto ve satır aralığı ekrana sığacak şekilde ayarlanır. Kelimeler asla yayılmaz, metin asla değişmez.</p>
+        <p data-en>The real 603-page mushaf layout. Line breaks and word order stay original; only type size and line height adjust to fit your screen. Words are never stretched, the text is never altered.</p>
+        <span class="tag" data-tr>Metin değişmez</span><span class="tag" data-en>Text is read-only</span>
+      </article>
+
+      <article class="feat">
+        <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></div>
+        <h3 data-tr>Ayet ayet tilavet</h3><h3 data-en>Verse-by-verse recitation</h3>
+        <p data-tr>Abdulbasit Abdüssamed, Murattal 192 kbps. Ayete dokun, tekrar dinle. Başka bir sureye geçerken besmele kendiliğinden gelir. Ekran kilitliyken de dinlemeye devam eder.</p>
+        <p data-en>Abdulbasit Abdüssamed, Murattal 192 kbps. Tap a verse to hear it again. The basmala plays by itself when a new surah starts. Playback keeps going with the screen locked.</p>
+        <span class="tag" data-tr>Tekrar + döngü</span><span class="tag" data-en>Repeat + loop</span>
+      </article>
+
+      <article class="feat">
+        <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div>
+        <h3 data-tr>Ayet başına “ezberledim”</h3><h3 data-en>“Memorized” per verse</h3>
+        <p data-tr>Ayeti seç, tek tuşla işaretle. İlerleme 6236 ayet üzerinden sayılır. Sayfadaki bütün ayetler bitince o sayfa yeşil yıldız kazanır — tek ödül bu.</p>
+        <p data-en>Select a verse, mark it with one tap. Progress counts over 6,236 verses. When every verse on a page is memorized, that page earns a green star — the only reward there is.</p>
+        <span class="tag" data-tr>6236 ayet</span><span class="tag" data-en>6,236 verses</span>
+      </article>
+
+      <article class="feat">
+        <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h9M4 12h7M4 18h9"/><path d="M17 4v16M17 4l3 2-3 2"/></svg></div>
+        <h3 data-tr>20 dilde meal, yan yana</h3><h3 data-en>Translation in 20 languages, side by side</h3>
+        <p data-tr>Yatay çevirince mushaf bir yanda, meal diğer yanda. Okunan ayetin meali anında yeşille işaretlenir. Arayüz dili seçilince meal de o dile geçer.</p>
+        <p data-en>Turn the phone sideways: mushaf on one side, translation on the other. The verse being recited is highlighted as it plays. Picking an interface language switches the translation with it.</p>
+        <span class="tag" data-tr>Diyanet · Saheeh · 18 dil daha</span><span class="tag" data-en>Diyanet · Saheeh · 18 more</span>
+      </article>
+
+      <article class="feat">
+        <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 17.5V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/></svg></div>
+        <h3 data-tr>Kaldığın yerden devam</h3><h3 data-en>Pick up where you left off</h3>
+        <p data-tr>Kırmızı iplik: son ezberlediğin ayet ve sıradaki ayet ana ekranda durur. “Devam et”e bas, kaldığın yerden başlar. 604 hücreli ilerleme ızgarasında nerede olduğunu görürsün.</p>
+        <p data-en>A red thread: the last verse you memorized and the next one wait on the home screen. Press Continue and it starts right there. The 604-cell grid shows where you are at a glance.</p>
+        <span class="tag" data-tr>Kırmızı iplik</span><span class="tag" data-en>Red thread</span>
+      </article>
+
+      <article class="feat">
+        <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/></svg></div>
+        <h3 data-tr>Sunucu yok, takip yok</h3><h3 data-en>No server, no tracking</h3>
+        <p data-tr>Hesap açmazsın, e-posta vermezsin. İlerleme tarayıcının kendi deposunda (localStorage) tutulur, hiçbir yere gönderilmez. Ebeveyn paneli 4 haneli PIN ile korunur.</p>
+        <p data-en>No account, no email. Progress lives in the browser’s own storage (localStorage) and is never sent anywhere. The parent panel is behind a 4-digit PIN.</p>
+        <span class="tag" data-tr>Yerel kayıt</span><span class="tag" data-en>Stays on device</span>
+      </article>
+
+      <article class="feat">
+        <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12a7 7 0 0112-4.9"/><path d="M19 12a7 7 0 01-12 4.9"/><path d="M17 3v4h-4M7 21v-4h4"/></svg></div>
+        <h3 data-tr>Çevrimdışı çalışır</h3><h3 data-en>Works offline</h3>
+        <p data-tr>Uygulama kabuğu ilk açılışta telefona iner. Uçakta, köyde, internetsiz evde mushaf açılır. Dinlediğin ayetlerin sesi de önbelleğe alınır, tekrar çevrimdışı çalar.</p>
+        <p data-en>The app shell downloads on first open. On a plane, in the village, in a house with no internet — the mushaf still opens. Audio you already played is cached and replays offline.</p>
+        <span class="tag" data-tr>PWA · ana ekrana ekle</span><span class="tag" data-en>PWA · add to home screen</span>
+      </article>
+
+      <article class="feat">
+        <div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.2"/></svg></div>
+        <h3 data-tr>Ebeveyn paneli ve ders planı</h3><h3 data-en>Parent panel and lesson plan</h3>
+        <p data-tr>Başlangıç sayfasını sen seçersin, uygulama oradan sırayla ilerler. Haftalık grafik, ezberlenen ayet sayısı, tamamlanan sayfalar ve tek tuşla sıfırlama — hepsi PIN’in arkasında.</p>
+        <p data-en>You choose the starting page and the app walks forward from there. Weekly chart, memorized verse count, finished pages and a one-tap reset — all behind the PIN.</p>
+        <span class="tag" data-tr>PIN korumalı</span><span class="tag" data-en>PIN protected</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ HOW ============ -->
+  <section id="how">
+    <div class="sec-head">
+      <p class="kicker" data-tr>Nasıl kullanılır</p><p class="kicker" data-en>How to use</p>
+      <h2 data-tr>Dört adım, her gece aynı.</h2>
+      <h2 data-en>Four steps, the same every night.</h2>
+      <p data-tr>Uygulamayı çocuğa anlatmana gerek yok; ilk açılışta bu dört adım ekranın kendisinde de yazar.</p>
+      <p data-en>You don’t need to explain it to the child; these four steps are shown inside the app on first launch too.</p>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <h3 data-tr>Sayfayı seç</h3><h3 data-en>Pick a page</h3>
+        <p data-tr>“Sayfaya git” de, nereden başlayacağını seç. Ya da hiç uğraşma: kaldığın yerden devam et.</p>
+        <p data-en>Tap “Go to page” and choose where to start. Or skip it: just continue where you left off.</p>
+      </li>
+      <li class="step">
+        <h3 data-tr>Dinle</h3><h3 data-en>Listen</h3>
+        <p data-tr>▶ tuşuna bas. Tilavet kendiliğinden bir sonraki ayete geçer. Bir ayeti tekrar duymak istersen o ayete dokun.</p>
+        <p data-en>Press ▶. The recitation moves on to the next verse by itself. Tap any verse to hear it again.</p>
+      </li>
+      <li class="step">
+        <h3 data-tr>“Ezberledim” de</h3><h3 data-en>Say “memorized”</h3>
+        <p data-tr>Ayeti ezberlediğinde ✓ tuşuna bas — ayet numarasına dokunmak da aynı işi görür. Yanlış olursa geri al.</p>
+        <p data-en>When you know the verse by heart, press ✓ — tapping the verse number does the same. If it was a mistake, undo it.</p>
+      </li>
+      <li class="step">
+        <h3 data-tr>Yıldızı al</h3><h3 data-en>Earn the star</h3>
+        <p data-tr>Sayfadaki bütün ayetler işaretlenince o sayfa yeşil yıldız kazanır. Yıldızlar ilerleme ızgarasında birikir.</p>
+        <p data-en>When every verse on a page is marked, that page earns a green star. Stars pile up in the progress grid.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============ SCREENS ============ -->
+  <section id="screens">
+    <div class="sec-head">
+      <p class="kicker" data-tr>Ekranlar</p><p class="kicker" data-en>Screens</p>
+      <h2 data-tr>Uygulamada ne görüyorsun?</h2>
+      <h2 data-en>What does it look like?</h2>
+    </div>
+    <div class="shots">
+      <figure class="shot">
+        <img src="landing/home.webp" width="561" height="1215" alt="Ana ekran" loading="lazy">
+        <figcaption data-tr>Ana ekran — kaldığın yer</figcaption><figcaption data-en>Home — where you left off</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="landing/verse.webp" width="561" height="1215" alt="Ayet modu" loading="lazy">
+        <figcaption data-tr>Okuyucu — ayet modu</figcaption><figcaption data-en>Reader — verse mode</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="landing/progress.webp" width="561" height="1215" alt="İlerleme ızgarası" loading="lazy">
+        <figcaption data-tr>İlerleme — 604 hücre</figcaption><figcaption data-en>Progress — 604 cells</figcaption>
+      </figure>
+      <figure class="shot shot-wide">
+        <img src="landing/landscape.webp" width="1864" height="860" alt="Yatay modda mushaf ve meal" loading="lazy">
+        <figcaption data-tr>Yatay: mushaf solda/sağda, meal yanında; okunan ayet anında işaretli</figcaption>
+        <figcaption data-en>Landscape: mushaf beside the translation, the verse being recited highlighted live</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ SOURCES ============ -->
+  <section id="sources">
+    <div class="two">
+      <div class="card">
+        <h3 data-tr>Veri nereden geliyor?</h3><h3 data-en>Where does the data come from?</h3>
+        <p data-tr>Metin, meal, ses ve yazı tipi bizim değil; hepsi açık lisanslı kaynaklardan geliyor. Kim olduğunu bilmek isteyen için hepsi burada, linkleriyle.</p>
+        <p data-en>None of the text, translations, audio or typeface is ours; all of it comes from openly licensed sources. Whoever wants to check can follow these links.</p>
+        <ul class="src">
+          <li>
+            <b data-tr>Mushaf metni</b><b data-en>Mushaf text</b>
+            <span data-tr>Medine düzeni sayfa/kelime eşlemesi <a href="https://quran.com" target="_blank" rel="noopener noreferrer">quran.com</a></span>
+            <span data-en>Madinah layout page/word mapping from <a href="https://quran.com" target="_blank" rel="noopener noreferrer">quran.com</a></span>
+            <span data-tr>Tanzil Uthmani · <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">tanzil.net</a> <i class="lic">CC BY 3.0</i></span>
+            <span data-en>Tanzil Uthmani · <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">tanzil.net</a> <i class="lic">CC BY 3.0</i></span>
+          </li>
+          <li>
+            <b data-tr>Meal</b><b data-en>Translation</b>
+            <span data-tr>Diyanet İşleri Başkanlığı (Türkçe), Saheeh International (İngilizce) ve 18 dil daha</span>
+            <span data-en>Diyanet (Turkish), Saheeh International (English) and 18 more languages</span>
+            <span><a href="https://alquran.cloud" target="_blank" rel="noopener noreferrer">alquran.cloud</a> <span aria-hidden="true">↗</span></span>
+          </li>
+          <li>
+            <b data-tr>Ses</b><b data-en>Audio</b>
+            <span data-tr>Abdulbasit Abdüssamed, Murattal 192 kbps</span>
+            <span data-en>Abdulbasit Abdüssamed, Murattal 192 kbps</span>
+            <span><a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">everyayah.com</a> <i class="lic">CC BY 4.0</i></span>
+          </li>
+          <li>
+            <b data-tr>Yazı tipi</b><b data-en>Typeface</b>
+            <span>Amiri Quran</span>
+            <span><a href="https://github.com/aliftype/amiri" target="_blank" rel="noopener noreferrer">aliftype/amiri</a> <i class="lic">OFL</i></span>
+          </li>
+          <li>
+            <b data-tr>Kaynak kod</b><b data-en>Source code</b>
+            <span data-tr>Tamamı açık, tek klasör</span><span data-en>All of it open, one folder</span>
+            <span><a href="https://github.com/atkaratas/quran-journey" target="_blank" rel="noopener noreferrer">github.com/atkaratas/quran-journey</a> <i class="lic">MIT</i></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 data-tr>İlerlemen nerede saklanıyor?</h3><h3 data-en>Where is your progress kept?</h3>
+        <p data-tr>Hiçbir yere gönderilmiyor. Tarayıcının kendi deposunda durur. Tarayıcı verisini temizlersen kaybolur; o yüzden ara sıra ayarlardan yedek almayı öneririm.</p>
+        <p data-en>Nowhere. It sits in the browser’s own storage. Clearing browser data will erase it, so taking a backup from settings now and then is a good idea.</p>
+        <p data-tr><b>Ne toplanmıyor:</b> isim, e-posta, telefon, konum, reklam kimliği, çerez, istatistik. Sunucu yok ki toplasın.</p>
+        <p data-en><b>What is never collected:</b> name, email, phone, location, ad ID, cookies, analytics. There is no server to collect it.</p>
+        <p style="margin-bottom:0" data-tr><b>Çocuk için güvenli:</b> dış bağlantı, reklam, sohbet, yorum, bildirim yok. Açtığında sadece mushaf var.</p>
+        <p style="margin-bottom:0" data-en><b>Safe for a child:</b> no outbound links, no ads, no chat, no comments, no notifications. Open it and there is only the mushaf.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section style="padding-top:0">
+    <div class="final">
+      <div>
+        <h2 data-tr>Bu gece bir sayfa dinle.</h2><h2 data-en>Listen to one page tonight.</h2>
+        <p data-tr>Kurulum yok, kayıt yok, ödeme yok. Bağlantıyı aç, “Devam et”e bas. Beğenirsen çocuğuna, komşuna, kim isterse ona gönder — ücretsiz kalsın diye böyle yazıldı.</p>
+        <p data-en>No install, no sign-up, no payment. Open the link and press Continue. If you like it, send it to your child, your neighbour, anyone — it was written to stay free.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <a class="btn" href="index.html"><span data-tr>Aç</span><span data-en>Open</span> <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="https://github.com/atkaratas/quran-journey" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span data-tr>Kur'an Yolculuğum — kızım için yazıldı, ücretsiz paylaşıldı. <a href="LICENSE">MIT</a></span>
+    <span data-en>Quran Journey — written for my daughter, shared free of charge. <a href="LICENSE">MIT</a></span>
+    <span class="ar" style="color:var(--muted)">وَقُل رَّبِّ زِدْنِي عِلْمًا</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var KEY = 'ky-landing-lang';
+  function setLang(l) {
+    if (l !== 'tr' && l !== 'en') return;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.lang = l;
+    document.querySelectorAll('[data-setlang]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-setlang') === l ? 'true' : 'false');
+    });
+    try { localStorage.setItem(KEY, l); } catch (e) {}
+  }
+  document.querySelectorAll('[data-setlang]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-setlang')); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var nav = String(navigator.language || 'tr').toLowerCase().slice(0, 2);
+  setLang(saved || (nav === 'en' ? 'en' : 'tr'));
+})();
+</script>
+</body>
+</html>
