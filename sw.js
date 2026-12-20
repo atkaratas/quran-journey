@@ -1,5 +1,5 @@
 /* service worker — v2 shell + on-demand audio cache */
-const SHELL = 'ky-v2-shell-v71';
+const SHELL = 'ky-v2-shell-v72';
 const AUDIO = 'ky-v2-audio-v1';
 const SHELL_FILES = [
   './', './index.html', './app.css', './app.js', './quran-data.js', './cats.js', './manifest.json', './audio/bismillah.mp3', './audio/sadaqallah.mp3',

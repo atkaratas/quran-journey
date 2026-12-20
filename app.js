@@ -1009,11 +1009,40 @@ function renderMeal(pageNum) {
       : '<div class="meal-note">' + esc(t('meal.error')) + '</div>';
     body.setAttribute('aria-label', t('meal.aria'));
     mealLangShown = null;
+    requestAnimationFrame(() => fitMeal());
     highlightMealRow();
   }).catch(() => {
     body.innerHTML = '<div class="meal-note">' + esc(t('meal.error')) + '</div>';
     mealLangShown = null;
   });
+}
+
+/* The translation column never sits half empty (Chief, 2026-12-20: "puntoları
+   büyüt, boş alan kalmasın"). Same rule as fitPage — only type size moves:
+     1. base 13.5px: if the page's translation is longer than the pane it simply
+        scrolls. We never shrink the text below a comfortable reading size just
+        to make it fit — that would be the opposite of what was asked.
+     2. when the base size leaves room, grow until the column is full again. */
+function fitMeal() {
+  const body = $('#mealBody');
+  if (!body || !body.clientHeight) return;
+  if (!body.querySelector('.meal-row')) { body.dataset.mealFit = ''; return; }
+  const fits = () => body.scrollHeight <= body.clientHeight + 1;
+  const BASE = 15, MAX = 30, LH = 1.45;
+  body.style.setProperty('--meal-lh', LH);
+  body.style.setProperty('--meal-fs', BASE + 'px');
+  if (!fits()) {
+    body.dataset.mealFit = BASE.toFixed(1) + 'px/' + LH + ' scroll';
+    return;
+  }
+  let fs = BASE, g = 0;
+  while (fs < MAX && g < 90) {
+    const prev = fs;
+    fs += 0.5; g++;
+    body.style.setProperty('--meal-fs', fs + 'px');
+    if (!fits()) { fs = prev; body.style.setProperty('--meal-fs', fs + 'px'); break; }
+  }
+  body.dataset.mealFit = fs.toFixed(1) + 'px/' + LH;
 }
 
 /* Chief (2026-12-20): while a verse is being recited, its translation row is
@@ -1259,6 +1288,58 @@ function fitPage(pageNum) {
   //    spacing — never pad gaps between words to fill the line. Lines stay
   //    right-aligned exactly as written; only font size / line height breathe.
   el.dataset.fit = size.toFixed(1) + 'px/' + lh.toFixed(2);
+
+  // 4) in landscape the page is height-bound: the Arabic lines end up far
+  //    narrower than their column, so a fixed split leaves an empty band in
+  //    the middle. Measure the real ink width and hand the rest to the
+  //    translation (Chief, 2026-12-20). Presentation only — no text change.
+  fitLandscapeSplit(size);
+}
+
+/* width of the widest line's actual ink (glyph boxes, not the block box) */
+function mushafInkW() {
+  const el = $('#mushaf');
+  if (!el) return 0;
+  let max = 0;
+  el.querySelectorAll('.mline').forEach(l => {
+    const segs = l.querySelectorAll('.vseg');
+    if (!segs.length) return;
+    let left = Infinity, right = -Infinity;
+    l.querySelectorAll('.vseg > span').forEach(w => {
+      const r = w.getBoundingClientRect();
+      if (!r.width) return;
+      if (r.left < left) left = r.left;
+      if (r.right > right) right = r.right;
+    });
+    if (right > left && right - left > max) max = right - left;
+  });
+  return max;
+}
+
+/* landscape + full page: column width follows the ink, translation gets the rest */
+function fitLandscapeSplit(sizePx) {
+  const wrap = document.querySelector('.mushaf-wrap');
+  const stage = document.querySelector('.page-stage');
+  if (!wrap || !stage) return;
+  const landscape = window.matchMedia('(orientation: landscape)').matches;
+  if (!landscape || !isFullPage()) {
+    stage.style.removeProperty('--mush-pane-w');
+    return;
+  }
+  const ink = mushafInkW();
+  if (!ink) return;
+  const cs = getComputedStyle(wrap);
+  const chrome = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;  // border
+  // a little air around the ink; keep a usable floor so the page never collapses
+  let w = Math.ceil(ink) + chrome + 16;
+  const total = stage.clientWidth;
+  w = Math.max(total * 0.22, Math.min(total * 0.62, w));
+  const cur = parseFloat(getComputedStyle(stage).getPropertyValue('--mush-pane-w')) || 0;
+  if (Math.abs(cur - w) > 2) {
+    stage.style.setProperty('--mush-pane-w', w + 'px');
+    // the translation column just grew: re-fill it with bigger type
+    requestAnimationFrame(() => fitMeal());
+  }
 }
 
 /* ---------------- READER: verse state ---------------- */
@@ -2477,6 +2558,20 @@ window.addEventListener('orientationchange', () => {
   if (currentScreen === 'reader') setTimeout(() => { fitPage(S.session.pageNumber); renderMeal(S.session.pageNumber); }, 120);
 });
 
+/* the translation column changes height with the dock / toolbar: refit it */
+if ('ResizeObserver' in window) {
+  let mLastH = 0;
+  const mro = new ResizeObserver(entries => {
+    const h = entries[0].contentRect.height;
+    if (currentScreen !== 'reader') { mLastH = 0; return; }
+    if (Math.abs(h - mLastH) < 2) return;
+    mLastH = h;
+    fitMeal();
+  });
+  const mb = document.getElementById('mealBody');
+  if (mb) mro.observe(mb);
+}
+
 /* the wrap also changes size without a window resize: the player grows when the
    hint appears, the memorized star takes 60px. Watch the container itself. */
 if ('ResizeObserver' in window) {
@@ -2559,6 +2654,8 @@ window.__app = {
   toggleReaderMode,
   renderMeal,
   highlightMealRow,
+  fitMeal,
+  mushafInkW,
   setAppLang,
   loadMeal:
     function (l) { return loadMeal(l); }
