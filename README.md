@@ -6,7 +6,7 @@ no accounts, no tracking, no server — the whole progress record stays in the b
 on the reader's own device.
 
 Page-by-page Madinah mushaf reader (603 display pages), verse-by-verse recitation,
-"memorized" confirmation per verse, one star per fully memorized page, offline-capable PWA.
+"memorized" mark per verse, one star per fully memorized page, offline-capable PWA.
 
 **Live:** https://atkaratas.github.io/quran-journey/
 
@@ -18,9 +18,9 @@ Page-by-page Madinah mushaf reader (603 display pages), verse-by-verse recitatio
 - **Recitation** — verse by verse from everyayah.com (Abdulbasit Abdüssamed, Murattal
   192 kbps), continuous playback, per-page loop, basmala clip before a new surah,
   lock-screen controls via Media Session.
-- **Memorization progress** — tap a verse to select, press Memorized to confirm it.
-  Progress is verse-based (`confirmed verses / 6236`); a page earns a star only when every
-  verse on it is confirmed. Progress lives in `localStorage` on the device — nothing is
+- **Memorization progress** — tap a verse to select, press Memorized to mark it.
+  Progress is verse-based (`memorized verses / 6236`); a page earns a star only when every
+  verse on it is memorized. Progress lives in `localStorage` on the device — nothing is
   uploaded anywhere.
 - **Offline** — the service worker (`sw.js`) precaches the whole app shell (3.2 MB) at
   install time, so the reader works with no network. Recitation audio is cached per verse
@@ -49,7 +49,7 @@ Page-by-page Madinah mushaf reader (603 display pages), verse-by-verse recitatio
 2. **R2** no code path rewrites verse text; storage holds progress metadata only.
 3. **R5** Arabic is `dir="rtl"` and word/line order stays as in the data.
 4. **R4b** the visible page 1 is Madinah page 1 (Fâtiha) + page 2 (Bakara 1-5) merged,
-   presentation-layer only; 1:1 is the basmala and is a normal, confirmable verse.
+   presentation-layer only; 1:1 is the basmala and is a normal, memorizable verse.
 
 Any change must be verified against a live browser session (Playwright) before shipping.
 
