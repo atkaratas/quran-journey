@@ -1,6 +1,6 @@
 {
-  "name": "My Quran Journey",
-  "short_name": "Quran",
+  "name": "Quran Journey",
+  "short_name": "Quran Journey",
   "description": "Parent-controlled Quran listening and memorization app",
   "start_url": ".",
   "display": "standalone",

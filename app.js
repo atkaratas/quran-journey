@@ -1,5 +1,5 @@
 /* ============================================================
-   My Quran Journey — v2 (spec 1.0.0)
+   Quran Journey — v2 (spec 1.0.0)
    Parent-controlled listening/memorization usable without looking at the screen.
    ============================================================ */
 (function () {
@@ -16,7 +16,7 @@ const TR = Q.tr;
    ============================================================ */
 const I18N = {
   en: {
-    'app.title': 'My Quran Journey',
+    'app.title': 'Quran Journey',
     'word.page': 'Page',
     'word.verse': 'verse',
     'word.verses': 'verses',
@@ -133,7 +133,7 @@ const I18N = {
     'media.album': 'Quran Journey'
   },
   tr: {
-    'app.title': 'Kuran Yolculu\u011fum',
+    'app.title': 'Quran Journey',
     'word.page': 'Sayfa',
     'word.verse': 'ayet',
     'word.verses': 'ayet',
@@ -247,7 +247,7 @@ const I18N = {
     'howto.close': 'Anlad\u0131m',
     'parent.howto': 'Nas\u0131l kullan\u0131l\u0131r',
     'parent.howtoDesc': 'Ana sayfadaki k\u0131sa yard\u0131m kart\u0131n\u0131 g\u00f6ster.',
-    'media.album': 'Kuran Yolculu\u011fum'
+    'media.album': 'Quran Journey'
   }
 };
 

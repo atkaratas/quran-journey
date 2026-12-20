@@ -1,4 +1,4 @@
-# My Quran Journey — Kuran Yolculuğum
+# Quran Journey
 
 A parent-controlled Quran listening and memorization app, written for my daughter's
 hifz (memorization) and shared free of charge so that anyone can benefit. No ads,
