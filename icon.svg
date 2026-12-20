@@ -18,7 +18,7 @@
     </linearGradient>
     <mask id="cres" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
       <rect x="0" y="0" width="1024" height="1024" fill="black"/>
-      <g transform="translate(512.00 512.00) scale(2097.152) translate(-0.48060 -0.50000)">
+      <g transform="translate(512.00 512.00) scale(1802.240) translate(-0.48060 -0.50000)">
         <circle cx="0.5" cy="0.5" r="0.25" fill="white"/>
         <circle cx="0.5625" cy="0.5" r="0.2" fill="black"/>
       </g>

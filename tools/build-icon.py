@@ -35,7 +35,9 @@ IN_R = 0.20
 BBOX_X0, BBOX_X1 = 0.25, 0.7112
 BBOX_Y0, BBOX_Y1 = 0.25, 0.75
 
-EDGE_BLEED = float(os.environ.get("ICON_BLEED", "0.012"))  # 1.2% over each edge
+# negative = inset: the crescent no longer touches the top/bottom edges (Chief 2026-12-20:
+# "Ay yukarıdan aşağıdan kırpılmış gibi biraz küçült") -> 12% smaller, ~6% margin each side.
+EDGE_BLEED = float(os.environ.get("ICON_BLEED", "-0.06"))
 
 BG_TOP = "#00000C"
 BG_BOT = "#021233"
@@ -140,7 +142,7 @@ def main():
         pg = b.new_page(device_scale_factor=1)
         render1024(pg, base, "/tmp/ic_base.png")
         # maskable: art inside the 80% safe circle -> 0.8 scale, bleed compensated
-        render1024(pg, crescent_svg(scale=0.8, bleed=0.0), "/tmp/ic_mask.png")
+        render1024(pg, crescent_svg(scale=0.8), "/tmp/ic_mask.png")
         render1024(pg, crescent_svg(rx=210), "/tmp/ic_fav.png", omit=True)
         b.close()
 
