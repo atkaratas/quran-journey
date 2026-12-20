@@ -2293,14 +2293,41 @@ function renderSettings() {
   renderSourceInfo();
 }
 
+/* every place the app's data comes from, with a link the reader can follow.
+   Chief (2026-12-20): "veri tabanı nereden kullanılıyor onları da bilgilerde yaz
+   ... linklerini de barındır. Arkada bir yerde isteyen bakar." Labels are the
+   site names, so they read the same in every UI language. */
+const SRC_LINKS = {
+  tanzil:    { url: 'https://tanzil.net',                       label: 'tanzil.net' },
+  quranCom:  { url: 'https://quran.com',                         label: 'quran.com' },
+  alquran:   { url: 'https://alquran.cloud',                     label: 'alquran.cloud' },
+  everyayah: { url: 'https://everyayah.com',                     label: 'everyayah.com' },
+  amiri:     { url: 'https://github.com/aliftype/amiri',         label: 'aliftype/amiri' },
+  github:    { url: 'https://github.com/atkaratas/quran-journey', label: 'GitHub' }
+};
+
+function srcLink(key, extraUrl) {
+  const m = SRC_LINKS[key];
+  if (!m) return '';
+  const url = extraUrl || m.url;
+  return '<a class="src-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+    esc(m.label) + '<span class="src-arrow" aria-hidden="true">&#8599;</span></a>';
+}
+
 function renderSourceInfo() {
   const ul = $('#sourceInfo');
   if (!ul) return;
-  ul.innerHTML =
-    '<li>' + esc(t('source.mushaf')) + '</li>' +
-    '<li>' + esc(t('source.translation')) + '</li>' +
-    '<li>' + esc(tf('source.reciter', { name: (RECITERS.find(r => r.id === S.selectedReciterId) || RECITERS[0]).name })) + '</li>' +
-    '<li>' + esc(t('source.font')) + '</li>';
+  const reciter = (RECITERS.find(r => r.id === S.selectedReciterId) || RECITERS[0]);
+  const mm = mealMeta(mealLang());
+  const editionUrl = mm.edition ? 'https://alquran.cloud/quran/' + encodeURIComponent(mm.edition) : null;
+  const audioUrl = (AUDIO_BASE[S.selectedReciterId] || '');
+  const rows = [
+    t('source.mushaf') + ' ' + srcLink('tanzil') + ' ' + srcLink('quranCom'),
+    esc(t('meal.title')) + ': ' + esc(mm.author || mm.name || '') + ' ' + srcLink('alquran', editionUrl),
+    tf('source.reciter', { name: reciter.name }) + ' ' + srcLink('everyayah'),
+    t('source.font') + ' ' + srcLink('amiri')
+  ];
+  ul.innerHTML = rows.map(r => '<li>' + r + '</li>').join('');
 }
 
 
