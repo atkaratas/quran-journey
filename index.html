@@ -61,6 +61,14 @@
     </button>
   </section>
 
+  <section class="card find-shortcut">
+    <div class="card-kicker" data-i18n="home.findVerse">Find a verse</div>
+    <button class="picker-btn" id="homeFindBtn" data-action="openFinder" data-i18n-aria="home.findVerse" aria-label="Find a verse">
+      <span data-i18n="home.findVerseBtn">Surah · verse</span>
+      <span class="picker-caret" aria-hidden="true">▾</span>
+    </button>
+  </section>
+
   <div class="caption" id="homeCaption" hidden></div>
 </section>
 
@@ -69,6 +77,7 @@
   <header class="topbar reader-bar">
     <button class="icon-btn" data-action="returnHome" data-i18n-aria="reader.homeAria" aria-label="Home">‹</button>
     <button class="page-pill" data-action="openPageJump" id="readerPagePill">Page —</button>
+    <button class="icon-btn" data-action="openFinder" data-i18n-aria="home.findVerse" aria-label="Find a verse"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8L20 20"/></svg></button>
     <button class="icon-btn fp-toggle" data-action="toggleReaderMode" data-i18n-aria="reader.modeAria" aria-label="Reading style"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M15 20h5v-5"/><path d="M9 20H4v-5"/></svg></button>
     <button class="icon-btn" data-action="openProgress" data-i18n-aria="parent.progress" aria-label="Progress"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V11"/><path d="M12 19V5"/><path d="M19 19v-6"/></svg></button>
   </header>
@@ -286,6 +295,32 @@
   <div class="sheet-actions">
     <button class="btn btn-secondary" data-action="closeSheet" data-i18n="sheet.cancel">Cancel</button>
     <button class="btn btn-primary" data-action="confirmWheel" data-i18n="sheet.go">Go</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-findVerse" hidden role="dialog" aria-label="Find a verse">
+  <div class="sheet-grab"></div>
+  <h2 class="sheet-title" data-i18n="sheet.findVerse">Find a verse</h2>
+  <div class="wheel-pair">
+    <div class="wheel-col">
+      <div class="wheel-label" data-i18n="sheet.surah">Surah</div>
+      <div class="wheel-wrap">
+        <div class="wheel-band" aria-hidden="true"></div>
+        <div class="wheel" id="surahWheel" tabindex="0" role="listbox" aria-label="Surah"></div>
+      </div>
+    </div>
+    <div class="wheel-col">
+      <div class="wheel-label" data-i18n="sheet.ayah">Verse</div>
+      <div class="wheel-wrap">
+        <div class="wheel-band" aria-hidden="true"></div>
+        <div class="wheel" id="ayahWheel" tabindex="0" role="listbox" aria-label="Verse"></div>
+      </div>
+    </div>
+  </div>
+  <div class="wheel-hint" id="findHint"></div>
+  <div class="sheet-actions">
+    <button class="btn btn-secondary" data-action="closeSheet" data-i18n="sheet.cancel">Cancel</button>
+    <button class="btn btn-primary" data-action="findVerse" data-i18n="sheet.find">Find</button>
   </div>
 </div>
 

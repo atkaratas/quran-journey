@@ -27,6 +27,8 @@ const I18N = {
     'home.continue': 'Continue memorizing',
     'home.goToPage': 'Go to page',
     'home.choosePage': 'Choose page',
+    'home.findVerse': 'Find a verse',
+    'home.findVerseBtn': 'Surah \u00b7 verse',
     'home.complete': 'Memorization plan complete',
     'home.status': 'Status',
     'home.allConfirmed': 'All verses memorized',
@@ -125,6 +127,10 @@ const I18N = {
     'sheet.selectPage': 'Select page',
     'sheet.cancel': 'Cancel',
     'sheet.go': 'Go',
+    'sheet.findVerse': 'Find a verse',
+    'sheet.surah': 'Surah',
+    'sheet.ayah': 'Verse',
+    'sheet.find': 'Find',
     'dialog.removeTitle': 'Remove this memorization record?',
     'dialog.removeBody': 'This verse will appear as not memorized again.',
     'dialog.remove': 'Remove',
@@ -157,6 +163,8 @@ const I18N = {
     'home.continue': 'Ezbere devam et',
     'home.goToPage': 'Sayfaya git',
     'home.choosePage': 'Sayfa se\u00e7',
+    'home.findVerse': 'Ayet bul',
+    'home.findVerseBtn': 'Sure \u00b7 ayet',
     'home.complete': 'Ezber plan\u0131 tamamland\u0131',
     'home.status': 'Durum',
     'home.allConfirmed': 'T\u00fcm ayetler ezberlendi',
@@ -255,6 +263,10 @@ const I18N = {
     'sheet.selectPage': 'Sayfa se\u00e7',
     'sheet.cancel': '\u0130ptal',
     'sheet.go': 'Git',
+    'sheet.findVerse': 'Ayet bul',
+    'sheet.surah': 'Sure',
+    'sheet.ayah': 'Ayet',
+    'sheet.find': 'Bul',
     'dialog.removeTitle': 'Ezber kayd\u0131 kald\u0131r\u0131ls\u0131n m\u0131?',
     'dialog.removeBody': 'Bu ayet yeniden ezberlenmemi\u015f g\u00f6r\u00fcnecek.',
     'dialog.remove': 'Kald\u0131r',
@@ -928,6 +940,173 @@ function initWheel() {
       const p = wheelPage; closeSheets(); openPage(p, { selectFirst: true });
     }
   });
+}
+
+/* ---------------- VERSE FINDER (surah wheel + ayah wheel) ----------------
+   Chief (2026-21-12): a verse must be easy to find. Left wheel = surah
+   (114, names in the UI language), right wheel = the ayah number of that
+   surah (rebuilds whenever the surah changes), and "Find" opens the page
+   with that verse selected. Presentation only: it reads VERSE keys and
+   PAGE_OF_VERSE, it never touches the Quran text (RULES R1). */
+const FIND_H = 44;
+let findSurah = 1;
+let findAyah = 1;
+let findBuilt = false;
+let findProgTimer = null;
+let findProgrammatic = false;
+
+function surahAyahTotal(n) {
+  const s = SURAHS[n - 1];
+  return s ? s.ayahs : 1;
+}
+
+function findWheelSurah() {
+  const w = $('#surahWheel');
+  if (!w) return findSurah;
+  return Math.max(1, Math.min(SURAHS.length, Math.round(w.scrollTop / FIND_H) + 1));
+}
+function findWheelAyah() {
+  const w = $('#ayahWheel');
+  if (!w) return findAyah;
+  return Math.max(1, Math.min(surahAyahTotal(findSurah), Math.round(w.scrollTop / FIND_H) + 1));
+}
+
+function paintFindActive() {
+  const sw = $('#surahWheel'), aw = $('#ayahWheel');
+  if (sw) {
+    const cur = sw.querySelector('.wheel-item.is-active');
+    if (cur) cur.classList.remove('is-active');
+    const el = sw.querySelector('.wheel-item[data-surah="' + findSurah + '"]');
+    if (el) el.classList.add('is-active');
+  }
+  if (aw) {
+    const cur = aw.querySelector('.wheel-item.is-active');
+    if (cur) cur.classList.remove('is-active');
+    const el = aw.querySelector('.wheel-item[data-ayah="' + findAyah + '"]');
+    if (el) el.classList.add('is-active');
+  }
+}
+
+function findHint() {
+  const h = $('#findHint');
+  if (!h) return;
+  const key = findSurah + ':' + findAyah;
+  const p = PAGE_OF_VERSE[key];
+  h.innerHTML = esc(surahDisplay(findSurah)) + ' \u00b7 ' + esc(findAyah) +
+    (p ? '<span class="wh-surah">' + esc(tf('pageShort', { p: p })) + '</span>' : '');
+}
+
+function buildAyahWheel(n) {
+  const aw = $('#ayahWheel');
+  if (!aw) return;
+  let html = '';
+  for (let i = 1; i <= surahAyahTotal(n); i++) {
+    html += '<div class="wheel-item" role="option" data-ayah="' + i + '">' + i + '</div>';
+  }
+  aw.innerHTML = html;
+  aw.scrollTop = (Math.min(findAyah, surahAyahTotal(n)) - 1) * FIND_H;
+}
+
+function setFindSurah(n) {
+  n = Math.max(1, Math.min(SURAHS.length, n));
+  findSurah = n;
+  const sw = $('#surahWheel');
+  if (sw) {
+    findProgrammatic = true;
+    sw.scrollTop = (n - 1) * FIND_H;
+    clearTimeout(findProgTimer);
+    findProgTimer = setTimeout(() => { findProgrammatic = false; }, 90);
+  }
+  buildAyahWheel(n);
+  paintFindActive();
+  findHint();
+}
+
+function setFindAyah(a) {
+  const total = surahAyahTotal(findSurah);
+  a = Math.max(1, Math.min(total, a));
+  findAyah = a;
+  const aw = $('#ayahWheel');
+  if (aw) {
+    findProgrammatic = true;
+    aw.scrollTop = (a - 1) * FIND_H;
+    clearTimeout(findProgTimer);
+    findProgTimer = setTimeout(() => { findProgrammatic = false; }, 90);
+  }
+  paintFindActive();
+  findHint();
+}
+
+function buildFinder() {
+  const sw = $('#surahWheel'), aw = $('#ayahWheel');
+  if (!sw || !aw || findBuilt) return;
+  let html = '';
+  for (let i = 1; i <= SURAHS.length; i++) {
+    html += '<div class="wheel-item" role="option" data-surah="' + i + '">' + esc(surahDisplay(i)) + '</div>';
+  }
+  sw.innerHTML = html;
+
+  sw.addEventListener('scroll', () => {
+    if (findProgrammatic) return;
+    const n = findWheelSurah();
+    if (n === findSurah) return;
+    findSurah = n;
+    buildAyahWheel(n);
+    findAyah = Math.min(findAyah, surahAyahTotal(n));
+    paintFindActive();
+    findHint();
+  }, { passive: true });
+  aw.addEventListener('scroll', () => {
+    if (findProgrammatic) return;
+    const a = findWheelAyah();
+    if (a === findAyah) return;
+    findAyah = a;
+    paintFindActive();
+    findHint();
+  }, { passive: true });
+
+  sw.addEventListener('click', e => {
+    const it = e.target.closest('.wheel-item');
+    if (it) setFindSurah(parseInt(it.dataset.surah, 10));
+  });
+  aw.addEventListener('click', e => {
+    const it = e.target.closest('.wheel-item');
+    if (it) setFindAyah(parseInt(it.dataset.ayah, 10));
+  });
+
+  sw.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setFindSurah(findSurah + 1); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setFindSurah(findSurah - 1); }
+  });
+  aw.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); setFindAyah(findAyah + 1); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); setFindAyah(findAyah - 1); }
+    if (e.key === 'Enter') { e.preventDefault(); findVerseGo(); }
+  });
+  findBuilt = true;
+}
+
+function openFinder() {
+  buildFinder();
+  const cur = (S.session.activeVerseId || S.session.selectedVerseId ||
+               firstVerseKeyOfPage(S.session.pageNumber) || '1:1');
+  const parts = String(cur).split(':');
+  const sn = parseInt(parts[0], 10) || 1;
+  const an = parseInt(parts[1], 10) || 1;
+  openSheet('sheet-findVerse');
+  requestAnimationFrame(() => {
+    setFindSurah(sn);
+    setFindAyah(an);
+    $('#surahWheel').focus({ preventScroll: true });
+  });
+}
+
+function findVerseGo() {
+  const key = findSurah + ':' + findAyah;
+  const p = PAGE_OF_VERSE[key];
+  if (!p) return;
+  closeSheets();
+  openPage(p, { selectKey: key });
 }
 
 /* ---------------- MEAL (translation pane, landscape full-page) ----------------
@@ -2405,6 +2584,8 @@ function handleAction(act, el, ev) {
       openPageWheel(src, S.session.pageNumber);
       break;
     }
+    case 'openFinder': openFinder(); break;
+    case 'findVerse': findVerseGo(); break;
     case 'confirmWheel': {
       const p = wheelPage;
       closeSheets();

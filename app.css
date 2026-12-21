@@ -577,6 +577,22 @@ select.input{padding-right:34px}
 .wheel-hint{text-align:center;font-size:14px;font-weight:600;color:var(--text);margin-top:8px;min-height:20px}
 .wheel-hint .wh-surah{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
 
+/* ---------- VERSE FINDER (surah wheel | ayah wheel) ----------
+   Chief (2026-21-12): left wheel = surah, right wheel = the ayah number of
+   that surah, and "Find" opens that verse. Two wheels side by side, each with
+   its own active band. */
+.wheel-pair{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;align-items:start}
+.wheel-col{min-width:0}
+.wheel-label{
+  text-align:center;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:2px;
+}
+.wheel-pair .wheel-wrap{height:200px}
+.wheel-pair .wheel{padding:78px 0}                 /* (200-44)/2 each side */
+.wheel-pair .wheel-item{font-size:16px}
+.wheel-pair .wheel-item.is-active{font-size:20px}
+
+
 .page-star-num{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
