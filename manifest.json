@@ -4,7 +4,7 @@
   "description": "Parent-controlled Quran listening and memorization app",
   "start_url": ".",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#FBF7EF",
   "theme_color": "#FBF7EF",
   "lang": "en",

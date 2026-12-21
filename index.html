@@ -76,13 +76,6 @@
   <div class="page-heading" id="readerHeading">—</div>
 
   <div class="page-stage">
-    <aside class="meal-pane" id="mealPane" hidden>
-      <div class="meal-head">
-        <span class="meal-head-title" id="mealHeadTitle"></span>
-        <span class="meal-head-lang" id="mealHeadLang"></span>
-      </div>
-      <div class="meal-body" id="mealBody"></div>
-    </aside>
     <div class="mushaf-wrap">
       <div class="mushaf" id="mushaf" dir="rtl"></div>
     </div>
@@ -121,6 +114,12 @@
   <button class="fp-exit" data-action="toggleReaderMode" data-i18n-aria="reader.exitFullpage" aria-label="Exit full page">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M15 20v-5h5"/><path d="M9 20v-5H4"/></svg>
   </button>
+  </div>
+
+  <!-- landscape: the translation of the verse being recited, nothing else -->
+  <div class="meal-stage" id="mealStage" hidden>
+    <div class="meal-stage-ref" id="mealStageRef"></div>
+    <div class="meal-stage-txt" id="mealStageTxt"><span id="mealStageText"></span></div>
   </div>
 </section>
 

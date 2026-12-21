@@ -965,109 +965,98 @@ function loadMeal(lang) {
   return mealPending[lang];
 }
 
-function renderMeal(pageNum) {
-  const pane = $('#mealPane');
-  if (!pane) return;
-  const lang = mealLang();
-  const pg = PAGES[pageNum - 1];
-  const body = $('#mealBody');
-
-  // the pane is only visible in full-page + landscape (CSS decides); skip work
-  // when it is hidden so portrait scrolling stays free.
-  const visible = currentScreen === 'reader' && isFullPage() &&
-                  window.matchMedia('(orientation: landscape)').matches;
-  if (!visible) { pane.hidden = true; return; }
-  pane.hidden = false;
-
-  const head = $('#mealHeadTitle'), hl = $('#mealHeadLang');
-  if (head) head.textContent = tf('pageShort', { p: pageNum });
-  const meta = mealMeta(lang);
-  if (hl) hl.textContent = meta.name;
-
-  if (mealLangShown !== lang) {
-    mealLangShown = lang;
-    body.innerHTML = '<div class="meal-note">' + esc(t('meal.loading')) + '</div>';
-  }
-  loadMeal(lang).then(m => {
-    // the user may have flipped back / changed page while the file loaded
-    if (currentScreen !== 'reader' || !isFullPage()) return;
-    if (mealLang() !== lang || S.session.pageNumber !== pageNum) return;
-    const rows = [];
-    pg.v.forEach(v => {
-      const txt = m[v.k];
-      if (txt === undefined) return;
-      const vi = verseInfo(v.k);
-      const surah = SURAHS[parseInt(v.k.split(':')[0], 10) - 1];
-      rows.push(
-        '<div class="meal-row" data-k="' + esc(v.k) + '">' +
-          '<div class="meal-ref">' + esc(surah ? surahDisplay(surah.n) : '') + ' ' +
-            esc(displayVerseNumber(v.k, vi ? vi.verseNumber : parseInt(v.k.split(':')[1], 10))) + '</div>' +
-          '<div class="meal-txt" dir="' + (meta.dir || 'ltr') + '">' + esc(txt) + '</div>' +
-        '</div>');
-    });
-    body.innerHTML = rows.length ? rows.join('')
-      : '<div class="meal-note">' + esc(t('meal.error')) + '</div>';
-    body.setAttribute('aria-label', t('meal.aria'));
-    mealLangShown = null;
-    requestAnimationFrame(() => fitMeal());
-    highlightMealRow();
-  }).catch(() => {
-    body.innerHTML = '<div class="meal-note">' + esc(t('meal.error')) + '</div>';
-    mealLangShown = null;
-  });
+/* MEAL STAGE (Chief, 2026-21-12): turn the phone sideways and the screen shows
+   ONE thing — the translation of the verse being recited, full screen, in as
+   large a type as fits. No mushaf, no dock, no buttons. The verse shown is the
+   one playing; if nothing plays, the selected verse; if nothing is selected,
+   the first verse of the page. Presentation only — reads verse keys. */
+function mealStageVerseKey() {
+  const st = S.session;
+  if (st.activeVerseId && (st.status === 'playing' || st.status === 'loading')) return st.activeVerseId;
+  if (st.selectedVerseId) return st.selectedVerseId;
+  return firstVerseKeyOfPage(st.pageNumber);
+}
+function isLandscape() {
+  // must match the CSS gate: a phone turned sideways (short viewport).
+  return window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+}
+function mealStageVisible() {
+  return currentScreen === 'reader' && isLandscape();
 }
 
-/* The translation column never sits half empty (Chief, 2026-12-20: "puntoları
-   büyüt, boş alan kalmasın"). Same rule as fitPage — only type size moves:
-     1. base 13.5px: if the page's translation is longer than the pane it simply
-        scrolls. We never shrink the text below a comfortable reading size just
-        to make it fit — that would be the opposite of what was asked.
-     2. when the base size leaves room, grow until the column is full again. */
-function fitMeal() {
-  const body = $('#mealBody');
-  if (!body || !body.clientHeight) return;
-  if (!body.querySelector('.meal-row')) { body.dataset.mealFit = ''; return; }
-  const fits = () => body.scrollHeight <= body.clientHeight + 1;
-  const BASE = 15, MAX = 30, LH = 1.45;
-  body.style.setProperty('--meal-lh', LH);
-  body.style.setProperty('--meal-fs', BASE + 'px');
-  if (!fits()) {
-    body.dataset.mealFit = BASE.toFixed(1) + 'px/' + LH + ' scroll';
+function renderMeal(pageNum) {
+  const stage = $('#mealStage');
+  if (!stage) return;
+  if (!mealStageVisible()) { stage.hidden = true; return; }
+  stage.hidden = false;
+
+  const lang = mealLang();
+  const key = mealStageVerseKey();
+  const refEl = $('#mealStageRef'), txtEl = $('#mealStageText'), wrapEl = $('#mealStageTxt');
+  const meta = mealMeta(lang);
+
+  // language/style label: the reciting verse's surah + number, then the edition
+  if (key) {
+    const vi = verseInfo(key);
+    const surah = SURAHS[parseInt(key.split(':')[0], 10) - 1];
+    refEl.textContent = (surah ? surahDisplay(surah.n) : '') + ' ' +
+      (vi ? displayVerseNumber(key, vi.verseNumber) : parseInt(key.split(':')[1], 10)) +
+      ' · ' + (meta.author || meta.name || '');
+    refEl.dir = 'auto';
+  } else {
+    refEl.textContent = meta.author || meta.name || '';
+  }
+
+  if (mealLangShown !== lang + '|' + key) {
+    mealLangShown = lang + '|' + key;
+    txtEl.textContent = t('meal.loading');
+  } else if (txtEl.textContent && !txtEl.classList.contains('meal-stage-missing')) {
+    // same verse, same language: nothing to rewrite — just refit when the
+    // screen changed size (the ResizeObserver / orientation handlers call us)
+    requestAnimationFrame(() => fitMeal());
     return;
   }
-  let fs = BASE, g = 0;
-  while (fs < MAX && g < 90) {
-    const prev = fs;
-    fs += 0.5; g++;
-    body.style.setProperty('--meal-fs', fs + 'px');
-    if (!fits()) { fs = prev; body.style.setProperty('--meal-fs', fs + 'px'); break; }
-  }
-  body.dataset.mealFit = fs.toFixed(1) + 'px/' + LH;
+  loadMeal(lang).then(m => {
+    if (!mealStageVisible()) return;
+    if (mealLang() !== lang) return;
+    if (mealStageVerseKey() !== key) return;      // verse moved while loading
+    const txt = m[key];
+    txtEl.textContent = txt === undefined ? t('meal.error') : txt;
+    wrapEl.dir = meta.dir || 'ltr';
+    txtEl.classList.toggle('meal-stage-missing', txt === undefined);
+    requestAnimationFrame(() => fitMeal());
+  }).catch(() => {
+    txtEl.textContent = t('meal.error');
+    mealLangShown = null;
+  });
 }
 
-/* Chief (2026-12-20): while a verse is being recited, its translation row is
-   highlighted in the meal pane so the eye follows the recitation. Playing verse
-   wins over the selected one, exactly like the mushaf highlight. */
-function highlightMealRow() {
-  const body = $('#mealBody');
-  if (!body) return;
-  const st = S.session;
-  let key = null, cls = null;
-  if (st.activeVerseId && (st.status === 'playing' || st.status === 'loading')) { key = st.activeVerseId; cls = 'm-cur'; }
-  else if (st.selectedVerseId) { key = st.selectedVerseId; cls = 'm-sel'; }
-  let target = null;
-  Array.from(body.querySelectorAll('.meal-row')).forEach(row => {
-    const on = (row.dataset.k === key);
-    row.classList.toggle('m-cur', on && cls === 'm-cur');
-    row.classList.toggle('m-sel', on && cls === 'm-sel');
-    if (on) target = row;
-  });
-  if (target) {
-    const r = target.getBoundingClientRect(), br = body.getBoundingClientRect();
-    if (r.top < br.top || r.bottom > br.bottom) {
-      body.scrollTo({ top: body.scrollTop + (r.top - br.top) - 8, behavior: 'smooth' });
-    }
+/* grow the single verse's translation until it fills the screen (it is read
+   from across the room, so bigger is better); never below 22px. */
+function fitMeal() {
+  const stage = $('#mealStage'), txt = $('#mealStageText'), wrap = $('#mealStageTxt');
+  if (!stage || !txt || stage.hidden || !wrap.clientHeight) return;
+  const fits = () => wrap.scrollHeight <= wrap.clientHeight;
+  txt.style.setProperty('--meal-stage-lh', 1.35);
+  let lo = 22, hi = 190;
+  // quick upper bound: 26 px steps upward until it overflows
+  let size = lo;
+  txt.style.setProperty('--meal-stage-fs', size + 'px');
+  while (size < hi && fits()) { lo = size; size += 4; txt.style.setProperty('--meal-stage-fs', size + 'px'); }
+  hi = size;
+  for (let i = 0; i < 9; i++) {
+    const mid = (lo + hi) / 2;
+    txt.style.setProperty('--meal-stage-fs', mid + 'px');
+    if (fits()) lo = mid; else hi = mid;
   }
+  txt.style.setProperty('--meal-stage-fs', lo + 'px');
+  stage.dataset.mealFit = lo.toFixed(1) + 'px';
+}
+
+/* the verse on the meal stage follows the recitation: re-render whenever the
+   active/selected verse changes (called from the same places as before). */
+function highlightMealRow() {
+  renderMeal(S.session.pageNumber);
 }
 
 function fillMealLangSelect() {
@@ -1316,30 +1305,11 @@ function mushafInkW() {
   return max;
 }
 
-/* landscape + full page: column width follows the ink, translation gets the rest */
-function fitLandscapeSplit(sizePx) {
-  const wrap = document.querySelector('.mushaf-wrap');
+/* landscape now hands the whole screen to the meal stage, so there is no
+   split to compute any more (Chief, 2026-21-12). Kept as a no-op guard. */
+function fitLandscapeSplit() {
   const stage = document.querySelector('.page-stage');
-  if (!wrap || !stage) return;
-  const landscape = window.matchMedia('(orientation: landscape)').matches;
-  if (!landscape || !isFullPage()) {
-    stage.style.removeProperty('--mush-pane-w');
-    return;
-  }
-  const ink = mushafInkW();
-  if (!ink) return;
-  const cs = getComputedStyle(wrap);
-  const chrome = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2;  // border
-  // a little air around the ink; keep a usable floor so the page never collapses
-  let w = Math.ceil(ink) + chrome + 16;
-  const total = stage.clientWidth;
-  w = Math.max(total * 0.22, Math.min(total * 0.62, w));
-  const cur = parseFloat(getComputedStyle(stage).getPropertyValue('--mush-pane-w')) || 0;
-  if (Math.abs(cur - w) > 2) {
-    stage.style.setProperty('--mush-pane-w', w + 'px');
-    // the translation column just grew: re-fill it with bigger type
-    requestAnimationFrame(() => fitMeal());
-  }
+  if (stage) stage.style.removeProperty('--mush-pane-w');
 }
 
 /* ---------------- READER: verse state ---------------- */
@@ -2585,7 +2555,7 @@ window.addEventListener('orientationchange', () => {
   if (currentScreen === 'reader') setTimeout(() => { fitPage(S.session.pageNumber); renderMeal(S.session.pageNumber); }, 120);
 });
 
-/* the translation column changes height with the dock / toolbar: refit it */
+/* the meal stage changes height with the safe-area/rotation: refit the verse */
 if ('ResizeObserver' in window) {
   let mLastH = 0;
   const mro = new ResizeObserver(entries => {
@@ -2595,8 +2565,8 @@ if ('ResizeObserver' in window) {
     mLastH = h;
     fitMeal();
   });
-  const mb = document.getElementById('mealBody');
-  if (mb) mro.observe(mb);
+  const ms = document.getElementById('mealStageTxt');
+  if (ms) mro.observe(ms);
 }
 
 /* the wrap also changes size without a window resize: the player grows when the

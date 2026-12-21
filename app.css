@@ -691,47 +691,39 @@ select.input{padding-right:34px}
   #screen-reader.reader-fp .fp-dock{gap:4px;padding-left:6px;padding-right:6px}
 }
 
-/* ---------- MEAL PANE (landscape, full-page mushaf) ----------
-   Chief (2026-12-20): in mushaf mode, turning the phone sideways shows the
-   translation of the page in the half that used to be empty. The pane only
-   exists in full-page + landscape; portrait keeps the plain page. */
-.meal-pane{display:none}
-@media (orientation:landscape){
-  #screen-reader.reader-fp .page-stage{gap:0;direction:ltr}
-  #screen-reader.reader-fp .meal-pane{
-    display:flex;flex-direction:column;flex:1 1 auto;min-width:0;
-    border-right:1px solid var(--border);
-    background:var(--surface);
-    /* iPhone in landscape: the notch sits on the left — keep the text clear of it */
-    padding:8px 10px 10px calc(14px + var(--safel));
+/* ---------- MEAL STAGE (landscape) ----------
+   Chief (2026-21-12): turn the phone sideways and the only thing on screen is
+   the translation (meal) of the verse being recited — full screen, huge type,
+   nothing else. No mushaf, no dock, no page nav. Tap the screen to go back to
+   the portrait reader. */
+.meal-stage{display:none}
+/* only a phone turned sideways (short viewport), so a tablet or a desktop
+   window never hijacks the reader. */
+@media (orientation:landscape) and (max-height:520px){
+  #screen-reader .meal-stage{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:fixed;inset:0;z-index:30;
+    background:var(--background);
+    padding:calc(10px + var(--safet)) calc(22px + var(--safer)) calc(10px + var(--safeb)) calc(22px + var(--safel));
     overflow:hidden;
   }
-  #screen-reader.reader-fp .meal-pane[hidden]{display:none}
-  /* Chief (2026-12-20): the Arabic column is height-bound, so a 50/50 split
-     left a wide empty band between the two texts. The column hugs its ink
-     (measured in JS -> --mush-pane-w) and the translation takes the rest. */
-  #screen-reader.reader-fp .mushaf-wrap{flex:0 0 var(--mush-pane-w, 46%);min-width:0}
-  #screen-reader.reader-fp .mushaf{padding:6px 6px 8px;gap:0}
-  #screen-reader.reader-fp .mline{padding:0 2px}
-  .meal-head{
-    flex:0 0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:8px;
-    padding-bottom:6px;border-bottom:1px solid var(--border);
+  #screen-reader .meal-stage[hidden]{display:none}
+  .meal-stage-ref{
+    flex:0 0 auto;text-align:center;font-size:13px;font-weight:700;letter-spacing:.03em;
+    color:var(--accent);opacity:.9;margin-bottom:min(2vh,14px);
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
-  .meal-head-title{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .meal-head-lang{font-size:11px;color:var(--muted);white-space:nowrap}
-  .meal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 0 2px;
-    --meal-fs:15px;--meal-lh:1.45}
-  .meal-row{padding:0 0 7px;margin:0 0 7px;border-bottom:1px solid rgba(226,217,202,.6)}
-  .meal-row:last-child{border-bottom:0}
-  .meal-ref{font-size:calc(var(--meal-fs) * .78);font-weight:700;color:var(--accent);letter-spacing:.02em;unicode-bidi:plaintext}
-  .meal-txt{font-size:var(--meal-fs);line-height:var(--meal-lh);color:var(--text);margin-top:2px}
-  .meal-note{font-size:12.5px;color:var(--muted);padding:6px 0}
-  /* the verse being recited lights up in the translation too */
-  .meal-row{border-radius:10px;padding:4px 8px 6px;margin:0 0 6px;transition:background .18s,box-shadow .18s}
-  .meal-row.m-cur{background:rgba(229,240,233,.85);box-shadow:inset 3px 0 0 var(--active-border)}
-  .meal-row.m-sel{background:rgba(229,240,233,.45)}
-  .meal-row.m-cur .meal-ref,.meal-row.m-sel .meal-ref{color:var(--primary)}
-  .meal-row.m-cur .meal-txt{color:#12352B;
-    -webkit-line-clamp:unset;line-clamp:unset}
+  .meal-stage-txt{
+    flex:1 1 auto;min-height:0;width:100%;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  }
+  .meal-stage-txt span{
+    display:block;width:100%;
+    font-size:var(--meal-stage-fs,48px);line-height:var(--meal-stage-lh,1.35);
+    color:var(--text);font-weight:600;
+    text-wrap:balance;
+  }
+  .meal-stage-txt span.meal-stage-missing{font-size:20px;color:var(--muted);font-weight:400}
 }
-html[dir="rtl"] .meal-row.m-cur{box-shadow:inset -3px 0 0 var(--active-border)}
+
