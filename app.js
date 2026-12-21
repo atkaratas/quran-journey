@@ -68,7 +68,7 @@ const I18N = {
     'parent.progress': 'Progress',
     'parent.progressDesc': 'See memorized verses and completed pages.',
     'parent.settings': 'Settings',
-    'parent.settingsDesc': 'Audio, mascot and screen options.',
+    'parent.settingsDesc': 'Audio, child mode and screen options.',
     'panel.whereLeft': 'Where you left off',
     'panel.notStarted': 'Not started yet',
     'panel.pagesOpened': 'pages opened',
@@ -101,7 +101,7 @@ const I18N = {
     'surah.part': 'In progress',
     'surah.todo': 'Not started',
     'settings.title': 'Settings',
-    'settings.showMascot': 'Show cat mascot',
+    'settings.showMascot': 'Child mode',
     'settings.readerMode': 'Reading style',
     'settings.mealLang': 'Translation language',
     'settings.mealAuto': 'Same as app language',
@@ -198,7 +198,7 @@ const I18N = {
     'parent.progress': '\u0130lerleme',
     'parent.progressDesc': 'Ezberlenen ayetleri ve tamamlanan sayfalar\u0131 g\u00f6r.',
     'parent.settings': 'Ayarlar',
-    'parent.settingsDesc': 'Ses, maskot ve ekran se\u00e7enekleri.',
+    'parent.settingsDesc': 'Ses, \u00e7ocuk modu ve ekran se\u00e7enekleri.',
     'panel.whereLeft': 'Kald\u0131\u011f\u0131n yer',
     'panel.notStarted': 'Hen\u00fcz ba\u015flanmad\u0131',
     'panel.pagesOpened': 'a\u00e7\u0131lan sayfa',
@@ -231,7 +231,7 @@ const I18N = {
     'surah.part': 'Devam ediyor',
     'surah.todo': 'Ba\u015flanmad\u0131',
     'settings.title': 'Ayarlar',
-    'settings.showMascot': 'Kedi maskotunu g\u00f6ster',
+    'settings.showMascot': '\u00c7ocuk modu',
     'settings.readerMode': 'Okuma bi\u00e7imi',
     'settings.mealLang': 'Meal dili',
     'settings.mealAuto': 'Uygulama diliyle ayn\u0131',
@@ -708,25 +708,23 @@ function pageConfirmedCount(p) {
   return pageVerseKeys(pg).filter(k => isConfirmed(k)).length;
 }
 
-/* ---------------- mascot (animal stickers) ----------------
+/* ---------------- child mode stickers ----------------
    Raster stickers live in mascots/ (list in mascots/index.json, produced by
-   tools/process-mascots.py from the 1024px originals). If that list is not
-   there, the old inline SVG cats are used as a fallback. */
+   tools/process-mascots.py from the 1024px originals). The old inline SVG cats
+   (cats.js) are gone (Chief, 2026-21-12): nothing is drawn until the real
+   sticker list has loaded, so the old drawing can never flash on screen. */
 let catIdx = 0;
 let MASCOTS = [];
 function pickCat() {
-  const n = MASCOTS.length || 100;
+  const n = MASCOTS.length || 1;
   const prev = catIdx;
   let m = prev;
   for (let i = 0; i < 8 && m === prev; i++) m = Math.floor(Math.random() * n);
   catIdx = m;
   return m;
 }
-function catSvgAt(i) {
-  return (window.catSvg ? window.catSvg(i) : '');
-}
 function mascotMarkup(i) {
-  if (!MASCOTS.length) return catSvgAt(i);
+  if (!MASCOTS.length) return '';
   return '<img src="mascots/' + esc(MASCOTS[i % MASCOTS.length]) + '" alt="" draggable="false" decoding="async">';
 }
 function applyMascotVisibility() {
@@ -992,21 +990,11 @@ function renderMeal(pageNum) {
 
   const lang = mealLang();
   const key = mealStageVerseKey();
-  const refEl = $('#mealStageRef'), txtEl = $('#mealStageText'), wrapEl = $('#mealStageTxt');
+  const txtEl = $('#mealStageText'), wrapEl = $('#mealStageTxt');
   const meta = mealMeta(lang);
 
-  // language/style label: the reciting verse's surah + number, then the edition
-  if (key) {
-    const vi = verseInfo(key);
-    const surah = SURAHS[parseInt(key.split(':')[0], 10) - 1];
-    refEl.textContent = (surah ? surahDisplay(surah.n) : '') + ' ' +
-      (vi ? displayVerseNumber(key, vi.verseNumber) : parseInt(key.split(':')[1], 10)) +
-      ' · ' + (meta.author || meta.name || '');
-    refEl.dir = 'auto';
-  } else {
-    refEl.textContent = meta.author || meta.name || '';
-  }
-
+  // no source label on the stage any more (Chief, 2026-21-12): the screen is the
+  // translation only. Source/edition information stays in Settings → sources.
   if (mealLangShown !== lang + '|' + key) {
     mealLangShown = lang + '|' + key;
     txtEl.textContent = t('meal.loading');

@@ -708,11 +708,6 @@ select.input{padding-right:34px}
     overflow:hidden;
   }
   #screen-reader .meal-stage[hidden]{display:none}
-  .meal-stage-ref{
-    flex:0 0 auto;text-align:center;font-size:13px;font-weight:700;letter-spacing:.03em;
-    color:var(--accent);opacity:.9;margin-bottom:min(2vh,14px);
-    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  }
   .meal-stage-txt{
     flex:1 1 auto;min-height:0;width:100%;
     display:flex;align-items:center;justify-content:center;text-align:center;

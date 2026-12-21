@@ -1,8 +1,8 @@
 /* service worker — v2 shell + on-demand audio cache */
-const SHELL = 'ky-v2-shell-v74';
+const SHELL = 'ky-v2-shell-v75';
 const AUDIO = 'ky-v2-audio-v1';
 const SHELL_FILES = [
-  './', './index.html', './app.css', './app.js', './quran-data.js', './cats.js', './manifest.json', './audio/bismillah.mp3', './audio/sadaqallah.mp3',
+  './', './index.html', './app.css', './app.js', './quran-data.js', './manifest.json', './audio/bismillah.mp3', './audio/sadaqallah.mp3',
   './mascots/index.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon-180.png', './favicon.ico', './icon.svg',
   './fonts/amiri-quran-ar.woff2', './fonts/amiri-quran-latin.woff2',
   './translations/index.json', './translations/tr.json', './translations/en.json',
