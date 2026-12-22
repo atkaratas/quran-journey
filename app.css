@@ -736,5 +736,91 @@ select.input{padding-right:34px}
     text-wrap:balance;
   }
   .meal-stage-txt span.meal-stage-missing{font-size:20px;color:var(--muted);font-weight:400}
+  /* the corner button owns a 56px strip at the bottom: the verse is laid out
+     above it so a long meal never runs under the icon */
+  #screen-reader .meal-stage{padding-bottom:calc(8px + 56px + var(--safeb))}
+  /* corner tafsir button (Chief, 2026-12-22): quiet icon, no label; the
+     stage itself stays text-only until the reader asks for the tafsir */
+  .tf-btn{
+    position:absolute;
+    right:calc(10px + var(--safer));bottom:calc(10px + var(--safeb));
+    width:44px;height:44px;flex:0 0 44px;
+    border:1px solid var(--border);border-radius:14px;
+    background:var(--surface);color:var(--muted);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;opacity:.72;
+    transition:opacity .15s,transform .1s;
+  }
+  .tf-btn:active{opacity:1;transform:scale(.94)}
+}
+
+/* ---------- TAFSIR SHEET (landscape popup, scrollable) ----------
+   Chief (2026-12-22): tap the corner icon -> reading stops, the verse freezes,
+   and the Diyanet Kur'an Yolu Tefsiri opens in a scrollable popup. */
+.tafsir-sheet{position:fixed;inset:0;z-index:60;display:none}
+.tafsir-sheet[hidden]{display:none}
+.tafsir-sheet::before{
+  content:'';position:absolute;inset:0;background:rgba(29,43,38,.46);
+  backdrop-filter:blur(2px);
+}
+/* the sheet is one column anchored to the bottom of the screen */
+.tafsir-sheet:not([hidden]){
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.tf-head,.tf-body,.tf-foot{position:relative}
+.tf-head{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border-radius:22px 22px 0 0;
+  padding:calc(10px + var(--safet)) calc(14px + var(--safer)) 8px calc(16px + var(--safel));
+  box-shadow:0 -8px 34px rgba(0,0,0,.18);
+  margin:0 auto;width:min(100%,760px);
+}
+.tf-heading{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tf-title{font-size:18px;font-weight:700;color:var(--text);line-height:1.2}
+.tf-kicker{font-size:12.5px;color:var(--muted)}
+.tf-close{
+  width:40px;height:40px;flex:0 0 40px;border:1px solid var(--border);border-radius:12px;
+  background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+}
+.tf-close:active{background:#F2EAE0}
+.tf-body{
+  width:min(100%,760px);margin:0 auto;
+  background:var(--surface);
+  padding:4px calc(18px + var(--safer)) 14px calc(18px + var(--safel));
+  max-height:calc(100vh - 74px - var(--safet) - var(--safeb));
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  font-size:17px;line-height:1.58;color:var(--text);
+}
+.tf-body p{margin:0 0 10px}
+.tf-body p:last-child{margin-bottom:0}
+.tf-body em,.tf-body i{font-style:italic}
+.tf-body strong,.tf-body b{font-weight:700}
+.tf-body .tf-ref{font-size:11.5px;color:var(--muted)}
+.tf-text{text-wrap:pretty}
+.tf-text p{text-indent:0}
+.tf-cite{font-size:12.5px;color:var(--muted);margin-top:10px}
+.tf-note{color:var(--muted);font-size:15.5px}
+.tf-foot{
+  width:min(100%,760px);margin:0 auto;
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:6px calc(18px + var(--safer)) calc(10px + var(--safeb)) calc(18px + var(--safel));
+  border-top:1px solid var(--border);
+}
+.tf-source{font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tf-source a{color:inherit}
+.tf-resume{
+  flex:0 0 auto;border:1px solid var(--primary);border-radius:12px;
+  background:var(--primary);color:var(--on-primary);
+  padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.tf-resume[hidden]{display:none}
+
+/* portrait: the same sheet still works (it is only opened from landscape) */
+@media (orientation:portrait){
+  .tf-body{font-size:18px}
 }
 

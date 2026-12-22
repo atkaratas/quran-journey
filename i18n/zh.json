@@ -132,5 +132,13 @@
  "howto.close": "明白了",
  "parent.howto": "如何使用",
  "parent.howtoDesc": "在主屏幕上显示快速帮助卡。",
- "media.album": "古兰经之旅"
+ "media.album": "古兰经之旅",
+ "tafsir.open": "塔夫西尔",
+ "tafsir.close": "关闭",
+ "tafsir.loading": "正在加载塔夫西尔...",
+ "tafsir.error": "塔夫西尔无法加载",
+ "tafsir.none": "来源没有这节经文的塔夫西尔。",
+ "tafsir.resume": "继续",
+ "tafsir.verses": "{a}–{b}。诗句",
+ "source.tafsir": "Tafsir：Diyanet — Kur’an Yolu Tefsiri (tr)"
 }

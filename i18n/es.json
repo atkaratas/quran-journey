@@ -132,5 +132,13 @@
  "howto.close": "Lo tengo",
  "parent.howto": "como usar",
  "parent.howtoDesc": "Muestra la tarjeta de ayuda rápida en la pantalla de inicio.",
- "media.album": "Viaje del Corán"
+ "media.album": "Viaje del Corán",
+ "tafsir.open": "tafsir",
+ "tafsir.close": "Cerrar",
+ "tafsir.loading": "Cargando tafsir…",
+ "tafsir.error": "Tafsir no pudo cargar",
+ "tafsir.none": "La fuente no tiene tafsir para este verso.",
+ "tafsir.resume": "Continuar",
+ "tafsir.verses": "{a}–{b}. versos",
+ "source.tafsir": "Tafsir: Diyanet - Kur'an Yolu Tefsiri (tr)"
 }

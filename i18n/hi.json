@@ -132,5 +132,13 @@
  "howto.close": "समझ गया",
  "parent.howto": "कैसे उपयोग करें",
  "parent.howtoDesc": "होम स्क्रीन पर त्वरित सहायता कार्ड दिखाएं.",
- "media.album": "कुरान यात्रा"
+ "media.album": "कुरान यात्रा",
+ "tafsir.open": "तफ़सीर",
+ "tafsir.close": "बंद करें",
+ "tafsir.loading": "तफ़सीर लोड हो रहा है...",
+ "tafsir.error": "तफ़सीर लोड नहीं हो सका",
+ "tafsir.none": "इस आयत के लिए स्रोत के पास कोई तफ़सीर नहीं है।",
+ "tafsir.resume": "जारी रखें",
+ "tafsir.verses": "{a}–{b}. छंद",
+ "source.tafsir": "तफ़सीर: डायनेत - कुरआन योलु तेफ़सीरी (tr)"
 }

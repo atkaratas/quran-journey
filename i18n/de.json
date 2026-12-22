@@ -132,5 +132,13 @@
  "howto.close": "Verstanden",
  "parent.howto": "Wie zu verwenden",
  "parent.howtoDesc": "Zeigen Sie die Schnellhilfekarte auf dem Startbildschirm an.",
- "media.album": "Koranreise"
+ "media.album": "Koranreise",
+ "tafsir.open": "Tafsir",
+ "tafsir.close": "Schließen",
+ "tafsir.loading": "Tafsir wird geladen…",
+ "tafsir.error": "Tafsir konnte nicht geladen werden",
+ "tafsir.none": "Für diesen Vers gibt es in der Quelle keinen Tafsir.",
+ "tafsir.resume": "Weiter",
+ "tafsir.verses": "{a}–{b}. Verse",
+ "source.tafsir": "Tafsir: Diyanet – Kur’an Yolu Tefsiri (tr)"
 }

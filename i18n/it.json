@@ -132,5 +132,13 @@
  "howto.close": "Capito",
  "parent.howto": "Come usare",
  "parent.howtoDesc": "Mostra la scheda di aiuto rapido nella schermata iniziale.",
- "media.album": "Viaggio nel Corano"
+ "media.album": "Viaggio nel Corano",
+ "tafsir.open": "Tafsir",
+ "tafsir.close": "Chiudi",
+ "tafsir.loading": "Caricamento tafsir...",
+ "tafsir.error": "Impossibile caricare Tafsir",
+ "tafsir.none": "La fonte non ha tafsir per questo verso.",
+ "tafsir.resume": "Continua",
+ "tafsir.verses": "{a}–{b}. versi",
+ "source.tafsir": "Tafsir: Diyanet — Kur'an Yolu Tefsiri (tr)"
 }

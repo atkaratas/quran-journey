@@ -128,6 +128,37 @@
   <!-- landscape: the translation of the verse being recited, nothing else -->
   <div class="meal-stage" id="mealStage" hidden>
     <div class="meal-stage-txt" id="mealStageTxt"><span id="mealStageText"></span></div>
+    <button class="tf-btn" id="tafsirBtn" data-action="openTafsir"
+            data-i18n-aria="tafsir.open" aria-label="Tefsir">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>
+        <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h6"/><path d="M9 12h4"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- landscape popup: Diyanet Kur'an Yolu Tefsiri for the frozen verse -->
+  <div class="tafsir-sheet" id="tafsirSheet" hidden role="dialog" aria-modal="true"
+       aria-labelledby="tafsirTitle">
+    <div class="tf-head">
+      <div class="tf-heading">
+        <span class="tf-title" id="tafsirTitle"></span>
+        <span class="tf-kicker" id="tafsirKicker"></span>
+      </div>
+      <button class="tf-close" data-action="closeTafsir" data-i18n-aria="tafsir.close"
+              aria-label="Kapat">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="tf-body" id="tafsirBody" tabindex="0"></div>
+    <div class="tf-foot">
+      <span class="tf-source" id="tafsirSource"></span>
+      <button class="tf-resume" id="tafsirResume" data-action="resumeFromTafsir" hidden>
+        <span aria-hidden="true">&#9654;</span> <span data-i18n="tafsir.resume">Continue</span>
+      </button>
+    </div>
   </div>
 </section>
 

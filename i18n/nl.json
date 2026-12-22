@@ -132,5 +132,13 @@
  "howto.close": "Ik heb het",
  "parent.howto": "Hoe te gebruiken",
  "parent.howtoDesc": "Toon de snelle hulpkaart op het startscherm.",
- "media.album": "Koran reis"
+ "media.album": "Koran reis",
+ "tafsir.open": "Tafsir",
+ "tafsir.close": "Sluiten",
+ "tafsir.loading": "Tafsir laden…",
+ "tafsir.error": "Tafsir kon niet laden",
+ "tafsir.none": "De bron heeft geen tafsir voor dit vers.",
+ "tafsir.resume": "Ga door",
+ "tafsir.verses": "{a}–{b}. verzen",
+ "source.tafsir": "Tafsir: Diyanet — Kur’an Yolu Tefsiri (tr)"
 }

@@ -132,5 +132,13 @@
  "howto.close": "알았어요",
  "parent.howto": "사용방법",
  "parent.howtoDesc": "홈 화면에 빠른 도움말 카드를 표시합니다.",
- "media.album": "꾸란 여행"
+ "media.album": "꾸란 여행",
+ "tafsir.open": "타프시르",
+ "tafsir.close": "닫기",
+ "tafsir.loading": "타프시르 로드 중…",
+ "tafsir.error": "Tafsir를 로드할 수 없습니다.",
+ "tafsir.none": "출처에는 이 구절에 대한 tafsir가 없습니다.",
+ "tafsir.resume": "계속",
+ "tafsir.verses": "{a}–{b}. 구절",
+ "source.tafsir": "Tafsir: Diyanet — Kur'an Yolu Tefsiri (tr)"
 }

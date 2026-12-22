@@ -132,5 +132,13 @@
  "howto.close": "Mengerti",
  "parent.howto": "Cara menggunakan",
  "parent.howtoDesc": "Tampilkan kartu bantuan cepat di layar beranda.",
- "media.album": "Perjalanan Alquran"
+ "media.album": "Perjalanan Alquran",
+ "tafsir.open": "Tafsir",
+ "tafsir.close": "Tutup",
+ "tafsir.loading": "Memuat tafsir…",
+ "tafsir.error": "Tafsir tidak dapat memuat",
+ "tafsir.none": "Sumbernya tidak mempunyai tafsir untuk ayat ini.",
+ "tafsir.resume": "Lanjutkan",
+ "tafsir.verses": "{a}–{b}. ayat",
+ "source.tafsir": "Tafsir: Diyanet — Kur'an Yolu Tefsiri (tr)"
 }

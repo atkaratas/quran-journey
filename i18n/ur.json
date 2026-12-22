@@ -132,5 +132,13 @@
  "howto.close": "سمجھ گیا",
  "parent.howto": "استعمال کرنے کا طریقہ",
  "parent.howtoDesc": "ہوم اسکرین پر فوری مدد کارڈ دکھائیں۔",
- "media.album": "قرآن کا سفر"
+ "media.album": "قرآن کا سفر",
+ "tafsir.open": "تفسیر",
+ "tafsir.close": "بند",
+ "tafsir.loading": "تفسیر لوڈ ہو رہی ہے…",
+ "tafsir.error": "تفسیر لوڈ نہیں ہو سکی",
+ "tafsir.none": "ماخذ میں اس آیت کی کوئی تفسیر نہیں ہے۔",
+ "tafsir.resume": "جاری رکھیں",
+ "tafsir.verses": "{a}–{b}۔ آیات",
+ "source.tafsir": "تفسیر: دیانیت - قرآن یولو تفسیر (tr)"
 }

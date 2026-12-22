@@ -132,5 +132,13 @@
  "howto.close": "متوجه شدم",
  "parent.howto": "نحوه استفاده",
  "parent.howtoDesc": "کارت کمک سریع را در صفحه اصلی نشان دهید.",
- "media.album": "سفر قرآن"
+ "media.album": "سفر قرآن",
+ "tafsir.open": "تفسیر",
+ "tafsir.close": "بستن",
+ "tafsir.loading": "در حال بارگیری تفسیر…",
+ "tafsir.error": "تفسیر بارگیری نشد",
+ "tafsir.none": "منبع هیچ تفسیری برای این آیه ندارد.",
+ "tafsir.resume": "ادامه دهید",
+ "tafsir.verses": "{a}–{b}. آیات",
+ "source.tafsir": "تفسیر: دیانت - کوران یولو تفسیری (tr)"
 }

@@ -132,5 +132,13 @@
  "howto.close": "Jag förstår",
  "parent.howto": "Hur man använder",
  "parent.howtoDesc": "Visa snabbhjälpskortet på startskärmen.",
- "media.album": "Koranen resa"
+ "media.album": "Koranen resa",
+ "tafsir.open": "Tafsir",
+ "tafsir.close": "Stäng",
+ "tafsir.loading": "Laddar tafsir...",
+ "tafsir.error": "Tafsir kunde inte ladda",
+ "tafsir.none": "Källan har ingen tafsir för denna vers.",
+ "tafsir.resume": "Fortsätt",
+ "tafsir.verses": "{a}–{b}. verser",
+ "source.tafsir": "Tafsir: Diyanet — Kur’an Yolu Tefsiri (tr)"
 }

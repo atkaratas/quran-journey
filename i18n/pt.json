@@ -132,5 +132,13 @@
  "howto.close": "Entendi",
  "parent.howto": "Como usar",
  "parent.howtoDesc": "Mostre o cartão de ajuda rápida na tela inicial.",
- "media.album": "Jornada do Alcorão"
+ "media.album": "Jornada do Alcorão",
+ "tafsir.open": "Tafsir",
+ "tafsir.close": "Fechar",
+ "tafsir.loading": "Carregando tafsir…",
+ "tafsir.error": "Tafsir não conseguiu carregar",
+ "tafsir.none": "A fonte não tem tafsir para este versículo.",
+ "tafsir.resume": "Continuar",
+ "tafsir.verses": "{a}–{b}. versos",
+ "source.tafsir": "Tafsir: Diyanet — Kur'an Yolu Tefsiri (tr)"
 }

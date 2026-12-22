@@ -132,5 +132,13 @@
  "howto.close": "faham",
  "parent.howto": "Cara menggunakan",
  "parent.howtoDesc": "Tunjukkan kad bantuan pantas pada skrin utama.",
- "media.album": "Kembara Al-Quran"
+ "media.album": "Kembara Al-Quran",
+ "tafsir.open": "Tafsir",
+ "tafsir.close": "tutup",
+ "tafsir.loading": "Memuatkan tafsir…",
+ "tafsir.error": "Tafsir tidak dapat dimuatkan",
+ "tafsir.none": "Sumbernya tiada tafsir untuk ayat ini.",
+ "tafsir.resume": "teruskan",
+ "tafsir.verses": "{a}–{b}. ayat-ayat",
+ "source.tafsir": "Tafsir: Diyanet — Kur’an Yolu Tefsiri (tr)"
 }

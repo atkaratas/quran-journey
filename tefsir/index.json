@@ -1,0 +1,18 @@
+{
+ "lang": "tr",
+ "languageName": "Türkçe",
+ "dir": "ltr",
+ "surahs": 114,
+ "ayahs": 6236,
+ "missing": [
+  "46:1",
+  "77:49"
+ ],
+ "source": {
+  "name": "Diyanet İşleri Başkanlığı — Kur'an Yolu Tefsiri",
+  "title": "Kur'an Yolu Tefsiri",
+  "publisher": "Diyanet İşleri Başkanlığı",
+  "url": "https://kuran.diyanet.gov.tr/tefsir/sure/1?kaynak=1",
+  "license": "Diyanet İşleri Başkanlığı — kaynak gösterilerek kullanım"
+ }
+}

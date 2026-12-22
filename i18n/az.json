@@ -132,5 +132,13 @@
  "howto.close": "Anladım",
  "parent.howto": "Necə istifadə etmək olar",
  "parent.howtoDesc": "Əsas ekranda sürətli yardım kartını göstərin.",
- "media.album": "Quran Səyahəti"
+ "media.album": "Quran Səyahəti",
+ "tafsir.open": "Təfsir",
+ "tafsir.close": "Bağlayın",
+ "tafsir.loading": "Təfsir yüklənir...",
+ "tafsir.error": "Təfsir yüklənə bilmədi",
+ "tafsir.none": "Mənbədə bu ayənin təfsiri yoxdur.",
+ "tafsir.resume": "Davam et",
+ "tafsir.verses": "{a}–{b}. misralar",
+ "source.tafsir": "Təfsir: Diyanet — Kur’an Yolu Tefsiri (tr)"
 }

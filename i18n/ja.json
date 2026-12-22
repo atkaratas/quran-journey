@@ -132,5 +132,13 @@
  "howto.close": "わかりました",
  "parent.howto": "使用方法",
  "parent.howtoDesc": "ホーム画面にクイック ヘルプ カードを表示します。",
- "media.album": "コーランの旅"
+ "media.album": "コーランの旅",
+ "tafsir.open": "タフシル",
+ "tafsir.close": "閉じる",
+ "tafsir.loading": "タフシルを読み込んでいます…",
+ "tafsir.error": "タフシルを読み込めませんでした",
+ "tafsir.none": "出典にはこの節のタフシルはありません。",
+ "tafsir.resume": "続ける",
+ "tafsir.verses": "{a}–{b}。詩",
+ "source.tafsir": "タフシル: Diyanet — クラン・ヨル・テフシリ (tr)"
 }

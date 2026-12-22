@@ -132,5 +132,13 @@
  "howto.close": "Got it",
  "parent.howto": "How to use",
  "parent.howtoDesc": "Show the quick help card on the home screen.",
- "media.album": "Quran Journey"
+ "media.album": "Quran Journey",
+ "tafsir.open": "Tafsir",
+ "tafsir.close": "Close",
+ "tafsir.loading": "Loading tafsir…",
+ "tafsir.error": "Tafsir could not load",
+ "tafsir.none": "The source has no tafsir for this verse.",
+ "tafsir.resume": "Continue",
+ "tafsir.verses": "{a}–{b}. verses",
+ "source.tafsir": "Tafsir: Diyanet — Kur’an Yolu Tefsiri (tr)"
 }

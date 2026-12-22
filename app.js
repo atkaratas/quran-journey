@@ -111,6 +111,13 @@ const I18N = {
     'meal.loading': 'Loading translation\u2026',
     'meal.error': 'Translation could not load',
     'meal.aria': 'Translation of this page',
+    'tafsir.open': 'Tafsir',
+    'tafsir.close': 'Close',
+    'tafsir.loading': 'Loading tafsir\u2026',
+    'tafsir.error': 'Tafsir could not load',
+    'tafsir.none': 'The source has no tafsir for this verse.',
+    'tafsir.resume': 'Continue',
+    'tafsir.verses': '{a}\u2013{b}. verses',
     'settings.modeVerse': 'Verse mode (default)',
     'settings.modePage': 'Full page (mushaf)',
     'reader.modeAria': 'Reading style',
@@ -122,6 +129,7 @@ const I18N = {
     'settings.sourceTitle': 'Mushaf and source information',
     'source.mushaf': 'Mushaf: Madinah layout \u2014 page 1 = F\u00e2tiha + Bakara 1-5 (603 pages shown; Tanzil Uthmani, CC BY 3.0)',
     'source.translation': 'Translation: Diyanet (Turkey)',
+    'source.tafsir': 'Tafsir: Diyanet \u2014 Kur\u2019an Yolu Tefsiri (tr)',
     'source.reciter': 'Reciter: {name}',
     'source.font': 'Font: Amiri Quran (OFL)',
     'sheet.selectPage': 'Select page',
@@ -247,6 +255,13 @@ const I18N = {
     'meal.loading': 'Meal y\u00fckleniyor\u2026',
     'meal.error': 'Meal y\u00fcklenemedi',
     'meal.aria': 'Bu sayfan\u0131n meali',
+    'tafsir.open': 'Tefsir',
+    'tafsir.close': 'Kapat',
+    'tafsir.loading': 'Tefsir y\u00fckleniyor\u2026',
+    'tafsir.error': 'Tefsir y\u00fcklenemedi',
+    'tafsir.none': 'Diyanet kayna\u011f\u0131nda bu ayet i\u00e7in tefsir yok.',
+    'tafsir.resume': 'Devam',
+    'tafsir.verses': '{a}-{b}. ayetler',
     'settings.modeVerse': 'Ayet modu (varsay\u0131lan)',
     'settings.modePage': 'Tam sayfa (mushaf)',
     'reader.modeAria': 'Okuma bi\u00e7imi',
@@ -258,6 +273,7 @@ const I18N = {
     'settings.sourceTitle': 'Mushaf ve kaynak bilgisi',
     'source.mushaf': 'Mushaf: Medine d\u00fcheni \u2014 1. sayfa = F\u00e2tiha + Bakara 1-5 (603 sayfa g\u00f6steriliyor; Tanzil Uthmani, CC BY 3.0)',
     'source.translation': 'Meal: Diyanet (T\u00fcrkiye)',
+    'source.tafsir': 'Tefsir: Diyanet \u2014 Kur\u2019an Yolu Tefsiri (tr)',
     'source.reciter': 'Okuyucu: {name}',
     'source.font': 'Yaz\u0131 tipi: Amiri Quran (OFL)',
     'sheet.selectPage': 'Sayfa se\u00e7',
@@ -627,6 +643,7 @@ function showScreen(name) {
   $$('.screen').forEach(el => el.classList.toggle('active', el.dataset.screen === name));
   currentScreen = name;
   closeSheets();
+  if (name !== 'reader' && tafsirOpen) closeTafsir();
   if (name === 'home') renderHome();
   if (name === 'parentPanel') renderParentPanel();
   if (name === 'plan') renderPlan();
@@ -1224,6 +1241,140 @@ function fitMeal() {
    active/selected verse changes (called from the same places as before). */
 function highlightMealRow() {
   renderMeal(S.session.pageNumber);
+}
+
+/* ---------------- TAFSIR (Diyanet Kur'an Yolu Tefsiri) ----------------
+   Chief (2026-12-22): the corner icon on the landscape meal stage opens the
+   tafsir of the verse that is on screen. Opening it STOPS the recitation and
+   freezes that verse (no drift while the sheet is open); closing it does not
+   restart audio on its own — a small "Continue" button does.
+   Data: tefsir/tr/<surah>.json, built by tools/build-tafsir.py from
+   kuran.diyanet.gov.tr. The tafsir text is never rewritten (R1/R2). */
+const TAFSIR_SOURCE = {
+  name: 'Diyanet \u0130\u015fleri Ba\u015fkanl\u0131\u011f\u0131',
+  title: "Kur'an Yolu Tefsiri",
+  url: 'https://kuran.diyanet.gov.tr/tefsir/sure/1?kaynak=1'
+};
+const tafsirCache = {};      // surah -> { e: [[a,b,html,cite], ...] }
+let tafsirOpen = false;
+let tafsirFrozenKey = null;
+let tafsirCanResume = false;
+
+function loadTafsirSurah(n) {
+  if (tafsirCache[n]) return Promise.resolve(tafsirCache[n]);
+  const p = fetch('tefsir/tr/' + String(n).padStart(3, '0') + '.json')
+    .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(d => { tafsirCache[n] = d; return d; });
+  tafsirCache[n] = p;
+  return p;
+}
+
+/* quiet stop: no sadaqallah clip, the verse stays selected so the stage keeps
+   showing it while the tafsir is open */
+function pauseForTafsir() {
+  const key = mealStageVerseKey();
+  const wasActive = playbackActive || S.session.status === 'playing' || S.session.status === 'loading';
+  playbackActive = false;
+  releaseWakeLock();
+  cancelFade();
+  try { audio.pause(); } catch (e) {}
+  try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+  S.session.status = 'stopped';
+  S.session.activeVerseId = null;
+  if (key) S.session.selectedVerseId = key;
+  updatePlayerUI();
+  applyVerseStates();
+  save();
+  return { key: key, wasActive: wasActive };
+}
+
+function tafsirEntryFor(doc, ayah) {
+  const list = (doc && doc.e) || [];
+  for (let i = 0; i < list.length; i++) {
+    const a = +list[i][0], b = +list[i][1];
+    if (ayah >= a && ayah <= b) return list[i];
+  }
+  return null;
+}
+
+function openTafsir() {
+  const stageBtn = $('#tafsirBtn');
+  const sheet = $('#tafsirSheet');
+  if (!sheet) return;
+  const paused = pauseForTafsir();
+  const key = paused.key;
+  if (!key) return;
+  tafsirOpen = true;
+  tafsirFrozenKey = key;
+  tafsirCanResume = paused.wasActive;
+  const parts = key.split(':');
+  const sn = parseInt(parts[0], 10), an = parseInt(parts[1], 10);
+
+  const title = $('#tafsirTitle'), kicker = $('#tafsirKicker'), body = $('#tafsirBody');
+  const foot = $('#tafsirSource'), resume = $('#tafsirResume');
+  title.textContent = surahDisplay(sn) + ' ' + an;
+  kicker.textContent = t('tafsir.loading');
+  body.innerHTML = '<p class="tf-note">' + esc(t('tafsir.loading')) + '</p>';
+  foot.innerHTML = '';
+  resume.hidden = !tafsirCanResume;
+  sheet.hidden = false;
+  if (stageBtn) stageBtn.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => { body.scrollTop = 0; });
+
+  loadTafsirSurah(sn).then(doc => {
+    if (!tafsirOpen || tafsirFrozenKey !== key) return;
+    const entry = tafsirEntryFor(doc, an);
+    if (!entry) {
+      kicker.textContent = TAFSIR_SOURCE.title + ' \u00b7 ' + TAFSIR_SOURCE.name;
+      body.innerHTML = '<p class="tf-note">' + esc(t('tafsir.none')) + '</p>';
+    } else {
+      const a = +entry[0], b = +entry[1];
+      kicker.textContent = (a === b) ? (an + '. ' + t('word.verse'))
+        : tf('tafsir.verses', { a: a, b: b });
+      const wrap = document.createElement('div');
+      wrap.className = 'tf-text';
+      wrap.innerHTML = entry[2];            // cleaned at build time (whitelist)
+      body.innerHTML = '';
+      body.appendChild(wrap);
+      if (entry[3]) {
+        const c = document.createElement('div');
+        c.className = 'tf-cite';
+        c.textContent = entry[3];
+        body.appendChild(c);
+      }
+    }
+    renderTafsirFoot();
+    body.scrollTop = 0;
+  }).catch(() => {
+    kicker.textContent = TAFSIR_SOURCE.title + ' \u00b7 ' + TAFSIR_SOURCE.name;
+    body.innerHTML = '<p class="tf-note">' + esc(t('tafsir.error')) + '</p>';
+    renderTafsirFoot();
+  });
+}
+
+function renderTafsirFoot() {
+  const foot = $('#tafsirSource');
+  if (!foot) return;
+  foot.innerHTML = esc(TAFSIR_SOURCE.title) + ' \u00b7 ' +
+    '<a href="' + esc(TAFSIR_SOURCE.url) + '" target="_blank" rel="noopener noreferrer">' +
+    esc(TAFSIR_SOURCE.name) + '<span aria-hidden="true">&#8599;</span></a>';
+}
+
+function closeTafsir() {
+  const sheet = $('#tafsirSheet');
+  if (!sheet) return;
+  tafsirOpen = false;
+  tafsirFrozenKey = null;
+  sheet.hidden = true;
+  const stageBtn = $('#tafsirBtn');
+  if (stageBtn) stageBtn.setAttribute('aria-expanded', 'false');
+  renderMeal(S.session.pageNumber);
+}
+
+function resumeFromTafsir() {
+  closeTafsir();
+  if (tafsirCanResume) startPlayback();
+  tafsirCanResume = false;
 }
 
 function fillMealLangSelect() {
@@ -2440,6 +2591,7 @@ const SRC_LINKS = {
   alquran:   { url: 'https://alquran.cloud',                     label: 'alquran.cloud' },
   everyayah: { url: 'https://everyayah.com',                     label: 'everyayah.com' },
   amiri:     { url: 'https://github.com/aliftype/amiri',         label: 'aliftype/amiri' },
+  diyanet:   { url: 'https://kuran.diyanet.gov.tr/tefsir/sure/1?kaynak=1', label: 'kuran.diyanet.gov.tr' },
   github:    { url: 'https://github.com/atkaratas/quran-journey', label: 'GitHub' }
 };
 
@@ -2461,6 +2613,7 @@ function renderSourceInfo() {
   const rows = [
     t('source.mushaf') + ' ' + srcLink('tanzil') + ' ' + srcLink('quranCom'),
     esc(t('meal.title')) + ': ' + esc(mm.author || mm.name || '') + ' ' + srcLink('alquran', editionUrl),
+    esc(t('source.tafsir')) + ' ' + srcLink('diyanet'),
     tf('source.reciter', { name: reciter.name }) + ' ' + srcLink('everyayah'),
     t('source.font') + ' ' + srcLink('amiri')
   ];
@@ -2612,6 +2765,9 @@ function handleAction(act, el, ev) {
       break;
     }
     case 'confirmSelectedVerse': confirmSelectedVerse(); break;
+    case 'openTafsir': openTafsir(); break;
+    case 'closeTafsir': closeTafsir(); break;
+    case 'resumeFromTafsir': resumeFromTafsir(); break;
     case 'savePlan': savePlan(); break;
     case 'openPlan': showScreen('plan'); break;
     case 'openProgress': showScreen('progress'); break;

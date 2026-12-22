@@ -132,5 +132,13 @@
  "howto.close": "Anladım",
  "parent.howto": "Nasıl kullanılır",
  "parent.howtoDesc": "Ana sayfadaki kısa yardım kartını göster.",
- "media.album": "Quran Journey"
+ "media.album": "Quran Journey",
+ "tafsir.open": "Tefsir",
+ "tafsir.close": "Kapat",
+ "tafsir.loading": "Tefsir yükleniyor…",
+ "tafsir.error": "Tefsir yüklenemedi",
+ "tafsir.none": "Diyanet kaynağında bu ayet için tefsir yok.",
+ "tafsir.resume": "Devam",
+ "tafsir.verses": "{a}-{b}. ayetler",
+ "source.tafsir": "Tefsir: Diyanet — Kur’an Yolu Tefsiri (tr)"
 }

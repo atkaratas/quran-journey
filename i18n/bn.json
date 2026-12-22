@@ -132,5 +132,13 @@
  "howto.close": "বুঝেছি",
  "parent.howto": "কিভাবে ব্যবহার করবেন",
  "parent.howtoDesc": "হোম স্ক্রিনে দ্রুত সহায়তা কার্ড দেখান।",
- "media.album": "কুরআন যাত্রা"
+ "media.album": "কুরআন যাত্রা",
+ "tafsir.open": "তাফসির",
+ "tafsir.close": "বন্ধ",
+ "tafsir.loading": "তাফসির লোড হচ্ছে...",
+ "tafsir.error": "তাফসির লোড করতে পারিনি",
+ "tafsir.none": "এই আয়াতের কোনো তাফসির নেই।",
+ "tafsir.resume": "চালিয়ে যান",
+ "tafsir.verses": "{a}–{b}। আয়াত",
+ "source.tafsir": "তাফসির: দিয়ানেট — কুরআন ইওলু তেফসিরি (tr)"
 }
