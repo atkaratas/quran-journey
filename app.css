@@ -752,6 +752,21 @@ select.input{padding-right:34px}
     transition:opacity .15s,transform .1s;
   }
   .tf-btn:active{opacity:1;transform:scale(.94)}
+  /* interactive continue pill: one tap gives the recitation back after the
+     tafsir closes, after a stop, or after any pause */
+  .meal-continue{
+    position:absolute;
+    left:calc(10px + var(--safel));bottom:calc(10px + var(--safeb));
+    height:44px;padding:0 16px 0 13px;
+    border:1px solid var(--primary);border-radius:14px;
+    background:var(--primary);color:var(--on-primary);
+    font-size:14.5px;font-weight:700;line-height:1;
+    display:inline-flex;align-items:center;gap:7px;
+    cursor:pointer;box-shadow:0 4px 14px rgba(21,87,71,.22);
+    transition:transform .1s,background .15s;
+  }
+  .meal-continue:active{transform:scale(.96);background:#124a3c}
+  .meal-continue[hidden]{display:none}
 }
 
 /* ---------- TAFSIR SHEET (landscape popup, scrollable) ----------

@@ -643,7 +643,7 @@ function showScreen(name) {
   $$('.screen').forEach(el => el.classList.toggle('active', el.dataset.screen === name));
   currentScreen = name;
   closeSheets();
-  if (name !== 'reader' && tafsirOpen) closeTafsir();
+  if (name !== 'reader' && tafsirOpen) closeTafsir({ resume: false });
   if (name === 'home') renderHome();
   if (name === 'parentPanel') renderParentPanel();
   if (name === 'plan') renderPlan();
@@ -1183,6 +1183,7 @@ function renderMeal(pageNum) {
   if (!stage) return;
   if (!mealStageVisible()) { stage.hidden = true; return; }
   stage.hidden = false;
+  updateMealContinue();
 
   const lang = mealLang();
   const key = mealStageVerseKey();
@@ -1246,8 +1247,9 @@ function highlightMealRow() {
 /* ---------------- TAFSIR (Diyanet Kur'an Yolu Tefsiri) ----------------
    Chief (2026-12-22): the corner icon on the landscape meal stage opens the
    tafsir of the verse that is on screen. Opening it STOPS the recitation and
-   freezes that verse (no drift while the sheet is open); closing it does not
-   restart audio on its own — a small "Continue" button does.
+   freezes that verse (no drift while the sheet is open). Closing it gives the
+   recitation back: the verse was playing -> it plays again; nothing was
+   playing -> nothing starts, and a small Continue pill stays one tap away.
    Data: tefsir/tr/<surah>.json, built by tools/build-tafsir.py from
    kuran.diyanet.gov.tr. The tafsir text is never rewritten (R1/R2). */
 const TAFSIR_SOURCE = {
@@ -1307,6 +1309,7 @@ function openTafsir() {
   tafsirOpen = true;
   tafsirFrozenKey = key;
   tafsirCanResume = paused.wasActive;
+  updateMealContinue();   // the pill belongs to the stage, not to the sheet
   const parts = key.split(':');
   const sn = parseInt(parts[0], 10), an = parseInt(parts[1], 10);
 
@@ -1360,21 +1363,45 @@ function renderTafsirFoot() {
     esc(TAFSIR_SOURCE.name) + '<span aria-hidden="true">&#8599;</span></a>';
 }
 
-function closeTafsir() {
+/* Chief (2026-12-22): closing the tafsir must give the recitation back.
+   closeTafsir() resumes by itself when the reading was running when the sheet
+   opened (opt.resume === false for screen changes so a navigation never starts
+   audio behind the user's back). The stage also keeps an interactive Continue
+   pill while playback is stopped, so continuing is always one tap away. */
+function closeTafsir(opt) {
   const sheet = $('#tafsirSheet');
   if (!sheet) return;
+  const was = tafsirCanResume;
   tafsirOpen = false;
   tafsirFrozenKey = null;
+  tafsirCanResume = false;
   sheet.hidden = true;
   const stageBtn = $('#tafsirBtn');
   if (stageBtn) stageBtn.setAttribute('aria-expanded', 'false');
   renderMeal(S.session.pageNumber);
+  if (was && (!opt || opt.resume !== false)) startPlayback();
+  else updateMealContinue();
 }
 
 function resumeFromTafsir() {
-  closeTafsir();
-  if (tafsirCanResume) startPlayback();
-  tafsirCanResume = false;
+  closeTafsir({ resume: false });
+  if (S.session.selectedVerseId) startPlayback();
+}
+
+/* interactive continue: the pill is visible on the stage whenever a verse is
+   selected and nothing is playing (stopped by the tafsir, by ■, or by a tap) */
+function updateMealContinue() {
+  const btn = $('#mealContinue');
+  if (!btn) return;
+  const st = S.session.status;
+  const show = !!S.session.selectedVerseId && !tafsirOpen &&
+    (st === 'stopped' || st === 'idle' || st === 'error');
+  btn.hidden = !show;
+}
+
+function resumeMeal() {
+  if (!S.session.selectedVerseId) return;
+  startPlayback();
 }
 
 function fillMealLangSelect() {
@@ -1951,6 +1978,7 @@ function updatePlayerUI() {
   else if (st === 'stopped') hint.textContent = t('reader.pressAgain');
   else if (st === 'error') hint.textContent = t('reader.tryAgain');
   else hint.textContent = '';
+  updateMealContinue();
 }
 
 /* ---------------- READER: open ---------------- */
@@ -2768,6 +2796,7 @@ function handleAction(act, el, ev) {
     case 'openTafsir': openTafsir(); break;
     case 'closeTafsir': closeTafsir(); break;
     case 'resumeFromTafsir': resumeFromTafsir(); break;
+    case 'resumeMeal': resumeMeal(); break;
     case 'savePlan': savePlan(); break;
     case 'openPlan': showScreen('plan'); break;
     case 'openProgress': showScreen('progress'); break;
@@ -2869,6 +2898,15 @@ $('#dialogBackdrop').addEventListener('click', e => {
   if (e.target.id === 'dialogBackdrop') closeDialog();
 });
 $('#sheetBackdrop').addEventListener('click', closeSheets);
+
+/* tafsir sheet: tapping the dimmed area or pressing Escape closes it too (and
+   gives the recitation back through the same closeTafsir path) */
+$('#tafsirSheet').addEventListener('click', e => {
+  if (e.target.id === 'tafsirSheet') closeTafsir();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && tafsirOpen) closeTafsir();
+});
 
 /* page wheel: wheel + keyboard + drag */
 initWheel();
